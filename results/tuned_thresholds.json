@@ -1,0 +1,7 @@
+{
+  "theta_stress": 1.0,
+  "theta_collapse": 3.0,
+  "stress_max_probes": 0,
+  "tuning_mean_leaked": 12.12,
+  "tuning_fixed_mean_leaked": 13.056666666666667
+}

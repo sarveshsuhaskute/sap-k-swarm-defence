@@ -1,0 +1,43 @@
+contrast,question,param,n,mean_diff,ci95,p_value,mean_wta_greedy,mean_wta_sap2,mean_wta_sap3,mean_wta_always,mean_wta_price,mean_voi,mean_sap2,mean_sap3
+wta_sap2 vs wta_greedy,Probing layer on WTA engagement,A-160-passive,200,0.495,0.4168215696248487,0.01993257379706226,4.45,3.955,,,,,,
+wta_sap2 vs wta_greedy,Probing layer on WTA engagement,A-160-scripted,200,-0.97,0.4620504799587927,3.876800561668395e-05,4.45,5.42,,,,,,
+wta_sap2 vs wta_greedy,Probing layer on WTA engagement,A-220-scripted,200,-0.98,0.6332039267600301,0.0024176522084045195,12.665,13.645,,,,,,
+wta_sap2 vs wta_greedy,Probing layer on WTA engagement,C-100-passive,200,1.475,0.3520269447773085,2.1673920201907967e-16,3.93,2.455,,,,,,
+wta_sap2 vs wta_greedy,Probing layer on WTA engagement,C-120-passive,200,1.79,0.4194974346625283,6.096678937256107e-17,6.2,4.41,,,,,,
+wta_sap2 vs wta_greedy,Probing layer on WTA engagement,C-140-passive,200,1.84,0.4625786964963489,6.375123134287564e-15,9.54,7.7,,,,,,
+wta_sap2 vs wta_greedy,Probing layer on WTA engagement,C-140-scripted,200,-0.675,0.5187417275480134,0.010759873393103388,9.54,10.215,,,,,,
+wta_sap3 vs wta_greedy,SAP-3 probing layer on WTA engagement,A-160-passive,200,0.68,0.413978054913239,0.0012841690088014328,4.45,,3.77,,,,,
+wta_sap3 vs wta_greedy,SAP-3 probing layer on WTA engagement,A-160-scripted,200,2.065,0.4029466418533656,9.713304063974278e-24,4.45,,2.385,,,,,
+wta_sap3 vs wta_greedy,SAP-3 probing layer on WTA engagement,A-220-scripted,200,3.61,0.6416579523696374,2.8296820336041613e-28,12.665,,9.055,,,,,
+wta_sap3 vs wta_greedy,SAP-3 probing layer on WTA engagement,C-100-passive,200,1.475,0.3520269447773085,2.1673920201907967e-16,3.93,,2.455,,,,,
+wta_sap3 vs wta_greedy,SAP-3 probing layer on WTA engagement,C-120-passive,200,1.79,0.4194974346625283,6.096678937256107e-17,6.2,,4.41,,,,,
+wta_sap3 vs wta_greedy,SAP-3 probing layer on WTA engagement,C-140-passive,200,1.84,0.4625786964963489,6.375123134287564e-15,9.54,,7.7,,,,,
+wta_sap3 vs wta_greedy,SAP-3 probing layer on WTA engagement,C-140-scripted,200,3.185,0.5178366345677973,1.8219325297465717e-33,9.54,,6.355,,,,,
+wta_sap2 vs wta_always,Saturation gating on WTA engagement,A-160-passive,200,0.05,0.2564764332331922,0.7023861655801458,,3.955,,4.005,,,,
+wta_sap2 vs wta_always,Saturation gating on WTA engagement,A-160-scripted,200,0.69,0.30893304994243276,1.19967159269845e-05,,5.42,,6.11,,,,
+wta_sap2 vs wta_always,Saturation gating on WTA engagement,A-220-scripted,200,2.14,0.4163680281606308,7.215046987576287e-24,,13.645,,15.785,,,,
+wta_sap2 vs wta_always,Saturation gating on WTA engagement,C-100-passive,200,-0.05,0.06479763628668646,0.13043191959871922,,2.455,,2.405,,,,
+wta_sap2 vs wta_always,Saturation gating on WTA engagement,C-120-passive,200,0.155,0.3177758253484355,0.3390622009914123,,4.41,,4.565,,,,
+wta_sap2 vs wta_always,Saturation gating on WTA engagement,C-140-passive,200,0.265,0.449892849554649,0.2482964178240319,,7.7,,7.965,,,,
+wta_sap2 vs wta_always,Saturation gating on WTA engagement,C-140-scripted,200,0.88,0.456935438299405,0.0001601921795001217,,10.215,,11.095,,,,
+wta_sap2 vs wta_price,Hard SI gate vs shadow-priced VoI (WTA),A-160-passive,200,0.915,0.40263511693211096,8.422347916416497e-06,,3.955,,,4.87,,,
+wta_sap2 vs wta_price,Hard SI gate vs shadow-priced VoI (WTA),A-160-scripted,200,0.11,0.44107714568112805,0.6249809042819987,,5.42,,,5.53,,,
+wta_sap2 vs wta_price,Hard SI gate vs shadow-priced VoI (WTA),A-220-scripted,200,1.05,0.6405980716855431,0.001315288857597729,,13.645,,,14.695,,,
+wta_sap2 vs wta_price,Hard SI gate vs shadow-priced VoI (WTA),C-100-passive,200,0.94,0.3099468121011382,2.777327871670484e-09,,2.455,,,3.395,,,
+wta_sap2 vs wta_price,Hard SI gate vs shadow-priced VoI (WTA),C-120-passive,200,1.755,0.4215419884663934,3.349102909668228e-16,,4.41,,,6.165,,,
+wta_sap2 vs wta_price,Hard SI gate vs shadow-priced VoI (WTA),C-140-passive,200,1.68,0.4486645071765762,2.1501229593937699e-13,,7.7,,,9.38,,,
+wta_sap2 vs wta_price,Hard SI gate vs shadow-priced VoI (WTA),C-140-scripted,200,0.755,0.4787908973832788,0.0019968390686462166,,10.215,,,10.97,,,
+sap2 vs voi,SAP-2 vs myopic VoI probing,A-160-passive,200,1.325,0.39419454804517867,4.454380837735043e-11,,,,,,4.29,2.965,
+sap2 vs voi,SAP-2 vs myopic VoI probing,A-160-scripted,200,-1.27,0.508361657359568,9.755167427095023e-07,,,,,,4.29,5.56,
+sap2 vs voi,SAP-2 vs myopic VoI probing,A-220-scripted,200,-3.36,0.7243649953111764,9.763775555612051e-20,,,,,,16.74,20.1,
+sap2 vs voi,SAP-2 vs myopic VoI probing,C-100-passive,200,2.325,0.41378623738744175,3.3104879048303854e-28,,,,,,4.23,1.905,
+sap2 vs voi,SAP-2 vs myopic VoI probing,C-120-passive,200,3.655,0.5262529798433162,3.359106999931395e-42,,,,,,9.395,5.74,
+sap2 vs voi,SAP-2 vs myopic VoI probing,C-140-passive,200,4.32,0.5127194819154801,2.89531717090401e-61,,,,,,15.52,11.2,
+sap2 vs voi,SAP-2 vs myopic VoI probing,C-140-scripted,200,1.605,0.48547753188983855,9.184090824793967e-11,,,,,,15.52,13.915,
+wta_sap3 vs sap3,WTA vs SAP engagement under SAP-3 probing,A-160-passive,200,-0.655,0.3667080881430729,0.00046372939968033274,,,3.77,,,,,3.115
+wta_sap3 vs sap3,WTA vs SAP engagement under SAP-3 probing,A-160-scripted,200,-1.2,0.34568048104409127,1.017739698720591e-11,,,2.385,,,,,1.185
+wta_sap3 vs sap3,WTA vs SAP engagement under SAP-3 probing,A-220-scripted,200,-0.205,0.6359930657628999,0.527538555624274,,,9.055,,,,,8.85
+wta_sap3 vs sap3,WTA vs SAP engagement under SAP-3 probing,C-100-passive,200,-0.55,0.3164525415528786,0.000657981858170814,,,2.455,,,,,1.905
+wta_sap3 vs sap3,WTA vs SAP engagement under SAP-3 probing,C-120-passive,200,1.33,0.4728293633375267,3.5237947859813954e-08,,,4.41,,,,,5.74
+wta_sap3 vs sap3,WTA vs SAP engagement under SAP-3 probing,C-140-passive,200,3.5,0.5121996313075183,6.62493381520262e-41,,,7.7,,,,,11.2
+wta_sap3 vs sap3,WTA vs SAP engagement under SAP-3 probing,C-140-scripted,200,0.665,0.616883871367836,0.03461126133463557,,,6.355,,,,,7.02

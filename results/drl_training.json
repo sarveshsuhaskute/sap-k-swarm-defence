@@ -1,0 +1,118 @@
+{
+ "steps": 3000000,
+ "curve": [
+  {
+   "steps": 0,
+   "validation_leaks": 7.15625,
+   "stage": "imitation"
+  },
+  {
+   "steps": 200000,
+   "validation_leaks": 6.65625,
+   "stage": "ppo",
+   "train_return": 74.6684341430664,
+   "minutes": 1.1223541617393493
+  },
+  {
+   "steps": 400000,
+   "validation_leaks": 5.8125,
+   "stage": "ppo",
+   "train_return": 73.45819091796875,
+   "minutes": 2.242770298322042
+  },
+  {
+   "steps": 600000,
+   "validation_leaks": 5.75,
+   "stage": "ppo",
+   "train_return": 68.32848358154297,
+   "minutes": 3.408821411927541
+  },
+  {
+   "steps": 800000,
+   "validation_leaks": 5.78125,
+   "stage": "ppo",
+   "train_return": 67.106201171875,
+   "minutes": 4.5358824292818705
+  },
+  {
+   "steps": 1000000,
+   "validation_leaks": 6.0,
+   "stage": "ppo",
+   "train_return": 75.3307876586914,
+   "minutes": 5.714560166994731
+  },
+  {
+   "steps": 1200000,
+   "validation_leaks": 6.21875,
+   "stage": "ppo",
+   "train_return": 72.21607971191406,
+   "minutes": 6.8769860625267025
+  },
+  {
+   "steps": 1400000,
+   "validation_leaks": 5.3125,
+   "stage": "ppo",
+   "train_return": 67.39347839355469,
+   "minutes": 8.040914948781332
+  },
+  {
+   "steps": 1600000,
+   "validation_leaks": 6.46875,
+   "stage": "ppo",
+   "train_return": 68.73091125488281,
+   "minutes": 9.183424361546834
+  },
+  {
+   "steps": 1800000,
+   "validation_leaks": 6.25,
+   "stage": "ppo",
+   "train_return": 75.41326904296875,
+   "minutes": 10.360763164361318
+  },
+  {
+   "steps": 2000000,
+   "validation_leaks": 5.875,
+   "stage": "ppo",
+   "train_return": 74.41339111328125,
+   "minutes": 11.555240893363953
+  },
+  {
+   "steps": 2200000,
+   "validation_leaks": 5.9375,
+   "stage": "ppo",
+   "train_return": 68.90847778320312,
+   "minutes": 12.752094610532124
+  },
+  {
+   "steps": 2400000,
+   "validation_leaks": 5.6875,
+   "stage": "ppo",
+   "train_return": 74.01331329345703,
+   "minutes": 13.95180021127065
+  },
+  {
+   "steps": 2600000,
+   "validation_leaks": 5.875,
+   "stage": "ppo",
+   "train_return": 77.32330322265625,
+   "minutes": 15.157483180363974
+  },
+  {
+   "steps": 2800000,
+   "validation_leaks": 6.46875,
+   "stage": "ppo",
+   "train_return": 72.43839263916016,
+   "minutes": 16.376980213324227
+  },
+  {
+   "steps": 3000000,
+   "validation_leaks": 5.65625,
+   "stage": "ppo",
+   "train_return": 72.2857894897461,
+   "minutes": 17.66453199783961
+  }
+ ],
+ "n_envs": 10,
+ "best_validation_leaks": 5.3125,
+ "expert_validation_leaks": null
+}

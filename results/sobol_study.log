@@ -1,0 +1,22 @@
+[1/2] Sobol: 1408 parameter points, 5632 runs
+  mean advantage over the sample: +3.23 drones per raid; share of points with advantage >= 0: 88%
+       parameter     S1  S1_conf    ST  ST_conf
+      swarm_size  0.076    0.171 0.792    0.231
+  decoy_fraction  0.208    0.209 0.695    0.174
+      magazine_x  0.023    0.157 0.447    0.123
+classify_noise_x  0.078    0.148 0.354    0.170
+            pk_x  0.073    0.128 0.319    0.132
+         weather  0.028    0.108 0.226    0.073
+       jink_rate  0.081    0.081 0.181    0.065
+      react_real -0.063    0.076 0.107    0.046
+     react_decoy -0.002    0.020 0.007    0.005
+
+[2/2] Wilcoxon checks: 9600 runs
+  largest Wilcoxon p over 40 contrasts: 3.56e-01; largest t-based p: 3.69e-01
+  sapk vs wta_greedy: saved +0.85 to +7.08, max Wilcoxon p 6.0e-05
+  sapk vs wta_opt: saved +0.98 to +6.93, max Wilcoxon p 8.4e-06
+  sapk vs cridaa: saved +1.67 to +8.40, max Wilcoxon p 2.8e-12
+  sapk vs bbo: saved +0.80 to +5.12, max Wilcoxon p 2.3e-04
+  sapk vs drl: saved -0.17 to +6.05, max Wilcoxon p 3.6e-01
+
+wrote results/sobol_indices.csv, sobol_samples.csv, wilcoxon_checks.csv, fig19_sobol.png

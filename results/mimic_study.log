@@ -1,0 +1,45 @@
+[1/2] size x behaviour: 20000 runs
+behaviour          comparison  param  mean_diff   ci95  p_value
+  passive          sap - sap2     80      0.318 0.1166   0.0000
+  passive          sap - sap2    100      1.008 0.1940   0.0000
+  passive          sap - sap2    120      0.928 0.2570   0.0000
+  passive          sap - sap2    140      0.912 0.2717   0.0000
+  passive sap_no_probe - sap2     80      0.634 0.1341   0.0000
+  passive sap_no_probe - sap2    100      2.298 0.2589   0.0000
+  passive sap_no_probe - sap2    120      3.614 0.3411   0.0000
+  passive sap_no_probe - sap2    140      4.188 0.3325   0.0000
+  passive  sap_no_probe - sap     80      0.316 0.1431   0.0000
+  passive  sap_no_probe - sap    100      1.290 0.2597   0.0000
+  passive  sap_no_probe - sap    120      2.686 0.3372   0.0000
+  passive  sap_no_probe - sap    140      3.276 0.3321   0.0000
+  passive  sap2_single - sap2     80      0.180 0.1163   0.0024
+  passive  sap2_single - sap2    100      0.796 0.1838   0.0000
+  passive  sap2_single - sap2    120      0.164 0.2411   0.1825
+  passive  sap2_single - sap2    140     -0.022 0.1915   0.8218
+ scripted          sap - sap2     80      0.362 0.1426   0.0000
+ scripted          sap - sap2    100      1.488 0.2450   0.0000
+ scripted          sap - sap2    120      1.776 0.3070   0.0000
+ scripted          sap - sap2    140      1.610 0.2693   0.0000
+ scripted sap_no_probe - sap2     80      0.166 0.1493   0.0293
+ scripted sap_no_probe - sap2    100      0.860 0.2675   0.0000
+ scripted sap_no_probe - sap2    120      1.324 0.3626   0.0000
+ scripted sap_no_probe - sap2    140      1.546 0.3240   0.0000
+ scripted  sap_no_probe - sap     80     -0.196 0.1486   0.0097
+ scripted  sap_no_probe - sap    100     -0.628 0.2673   0.0000
+ scripted  sap_no_probe - sap    120     -0.452 0.3628   0.0146
+ scripted  sap_no_probe - sap    140     -0.064 0.2960   0.6718
+ scripted  sap2_single - sap2     80      0.006 0.1359   0.9310
+ scripted  sap2_single - sap2    100      0.342 0.2208   0.0024
+ scripted  sap2_single - sap2    120     -0.034 0.2691   0.8044
+ scripted  sap2_single - sap2    140     -0.064 0.1874   0.5032
+[2/2] jink-rate sweep: 5600 runs
+policy   sap  sap2  sap2_single  sap_no_probe
+param                                        
+0.00    2.94  1.90         2.82          4.23
+0.10    3.47  2.64         3.02          4.23
+0.20    4.07  3.02         3.20          4.23
+0.35    4.70  3.72         3.68          4.23
+0.50    5.03  3.94         4.00          4.23
+0.80    5.54  4.68         4.52          4.23
+1.20    5.58  5.42         5.00          4.23
+wrote results/fig9_mimic_decoys.png

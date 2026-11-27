@@ -1,0 +1,16 @@
+[project]
+name = "swarm-defence-sim"
+version = "1.0.0"
+description = "Simulation of layered air defence against low-cost drone swarms, with saturation-governed keyed challenge-response (SAP-K)"
+requires-python = ">=3.11"
+
+[tool.ruff]
+line-length = 120
+extend-exclude = [".venv"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "B", "I"]
+ignore = ["E501", "B905"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

@@ -1,0 +1,7 @@
+step,measure,Cost-aware,Proposed (SAP)
+Step 1: Detection,Mean seconds from launch to radar detection,77.80 ± 0.83,77.81 ± 0.83
+Step 2: Tracking & classification,Mean seconds from detection to firm track,2.00 ± 0.00,2.00 ± 0.00
+Step 3: Decision,Mean seconds from firm track to first engagement,71.11 ± 0.42,70.98 ± 0.41
+Step 4: Engagement,Mean engagements needed per kill,2.16 ± 0.02,1.75 ± 0.01
+Step 5: Kill assessment,Share of tracks correctly judged real/decoy,0.69 ± 0.00,0.84 ± 0.00
+Step 6: Leak,Share of real drones that reached the base,0.12 ± 0.01,0.06 ± 0.01

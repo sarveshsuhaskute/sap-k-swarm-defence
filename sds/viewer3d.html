@@ -1,0 +1,1398 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Engagement View</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #04070c; --panel: rgba(7, 13, 21, 0.80); --line: rgba(110, 170, 205, 0.20);
+    --text: #d3e6f2; --dim: #6c8596; --cyan: #3fd8ff; --green: #2ee6a6; --amber: #ffb020;
+    --red: #ff4d4d; --blue: #4c9bff; --violet: #c07cff; --steel: #9fb4c8;
+  }
+  html, body { margin: 0; height: 100%; background: var(--bg); overflow: hidden; color: var(--text);
+    font-family: "JetBrains Mono", ui-monospace, Menlo, monospace; font-size: 12px; }
+  #view { position: absolute; inset: 0; }
+  #labels { position: absolute; inset: 0; pointer-events: none; }
+  .panel { position: absolute; background: var(--panel); border: 1px solid var(--line);
+    border-radius: 6px; padding: 10px 12px; backdrop-filter: blur(6px); }
+  .title { font-family: Rajdhani, sans-serif; font-weight: 700; letter-spacing: 0.14em;
+    font-size: 15px; color: #e8f6ff; }
+  .sub { color: var(--dim); margin-top: 2px; letter-spacing: 0.04em; }
+  .clock { font-size: 22px; font-weight: 600; color: var(--cyan); margin-top: 6px; letter-spacing: 0.06em; }
+  #tl { top: 12px; left: 12px; min-width: 250px; }
+  #stats { top: 118px; left: 12px; width: 250px; }
+  .row { display: flex; justify-content: space-between; padding: 3px 0; border-bottom: 1px dashed rgba(110,170,205,0.10); }
+  .row:last-child { border-bottom: 0; }
+  .k { color: var(--dim); } .v { font-weight: 600; }
+  .v.red { color: var(--red); } .v.green { color: var(--green); } .v.amber { color: var(--amber); } .v.cyan { color: var(--cyan); }
+  #tr { top: 12px; right: 12px; width: 280px; }
+  .label { color: var(--dim); letter-spacing: 0.12em; font-size: 10px; }
+  .si-val { font-family: Rajdhani, sans-serif; font-size: 30px; font-weight: 700; line-height: 1; }
+  .si-wrap { display: flex; align-items: flex-end; justify-content: space-between; margin: 4px 0 8px; }
+  .badge { padding: 3px 9px; border-radius: 3px; font-weight: 600; letter-spacing: 0.1em; font-size: 11px; }
+  .bar { position: relative; height: 8px; border-radius: 4px; background: linear-gradient(90deg,
+    rgba(46,230,166,0.25) 0%, rgba(46,230,166,0.25) var(--s), rgba(255,176,32,0.25) var(--s),
+    rgba(255,176,32,0.25) var(--c), rgba(255,77,77,0.25) var(--c)); overflow: hidden; }
+  .bar i { position: absolute; left: 0; top: 0; bottom: 0; background: #e8f6ff; opacity: 0.85; border-radius: 4px; }
+  .ticks { display: flex; justify-content: space-between; color: var(--dim); font-size: 10px; margin-top: 3px; position: relative; height: 12px; }
+  .ticks span { position: absolute; transform: translateX(-50%); }
+  #log { top: 132px; right: 12px; width: 280px; max-height: 300px; overflow: hidden; }
+  .ev { padding: 4px 0; border-bottom: 1px dashed rgba(110,170,205,0.10); line-height: 1.35; }
+  .ev b { color: var(--dim); font-weight: 400; margin-right: 6px; }
+  .ev.kill { color: #ffd2a8; } .ev.leak { color: var(--red); } .ev.probe { color: var(--cyan); }
+  .ev.mode { color: var(--amber); } .ev.dim { color: var(--dim); }
+  #controls { left: 50%; transform: translateX(-50%); bottom: 12px; width: min(760px, calc(100% - 560px));
+    min-width: 380px; display: flex; align-items: center; gap: 10px; }
+  button { background: rgba(20, 34, 48, 0.9); color: var(--text); border: 1px solid var(--line);
+    border-radius: 4px; padding: 5px 9px; font: inherit; cursor: pointer; letter-spacing: 0.05em; }
+  button:hover { border-color: rgba(63,216,255,0.5); }
+  button.on { background: rgba(63,216,255,0.16); border-color: var(--cyan); color: #e8f6ff; }
+  input[type=range] { flex: 1; accent-color: var(--cyan); }
+  #tlabel { min-width: 92px; text-align: right; color: var(--dim); }
+  #bl { left: 12px; bottom: 12px; display: grid; grid-template-columns: auto auto; gap: 6px 8px; align-items: center; }
+  #bl .label { grid-column: 1 / -1; }
+  .grp { display: flex; gap: 4px; flex-wrap: wrap; }
+  #legend { right: 12px; bottom: 12px; width: 280px; }
+  .lg { display: flex; align-items: center; gap: 8px; padding: 2px 0; }
+  .sw { width: 10px; height: 10px; border-radius: 2px; flex: none; }
+  .ln { width: 16px; height: 3px; border-radius: 2px; flex: none; }
+  .site { font-size: 10px; color: #9fc6da; letter-spacing: 0.1em; background: rgba(4,7,12,0.6);
+    padding: 1px 4px; border: 1px solid rgba(110,170,205,0.25); border-radius: 2px; white-space: nowrap; }
+  #loading { position: absolute; inset: 0; display: grid; place-items: center; color: var(--dim); letter-spacing: 0.2em; }
+  @media (max-width: 1250px) { #legend { display: none; } #controls { width: calc(100% - 300px); right: 12px; left: auto; transform: none; } }
+  @media (max-width: 860px) { #log { display: none; } }
+</style>
+</head>
+<body>
+<div id="view"></div>
+<div id="labels"></div>
+<div id="loading">INITIALISING SCENE…</div>
+
+<div id="tl" class="panel">
+  <div class="title">COUNTER-SWARM // ENGAGEMENT VIEW</div>
+  <div class="sub" id="scen"></div>
+  <div class="clock" id="clock">T+ 000.0 s</div>
+</div>
+<div id="stats" class="panel">
+  <div class="row"><span class="k">Inbound</span><span class="v" id="s-in">0</span></div>
+  <div class="row"><span class="k">Tracked by radar</span><span class="v" id="s-tr">0</span></div>
+  <div class="row"><span class="k">Real drones destroyed</span><span class="v green" id="s-kr">0</span></div>
+  <div class="row"><span class="k">Decoys destroyed</span><span class="v" id="s-kd">0</span></div>
+  <div class="row"><span class="k">Real drones leaked</span><span class="v red" id="s-lr">0</span></div>
+  <div class="row"><span class="k">Decoys leaked (harmless)</span><span class="v" id="s-ld">0</span></div>
+  <div class="row"><span class="k">Probes completed</span><span class="v cyan" id="s-pr">0</span></div>
+  <div class="row"><span class="k">Missiles remaining</span><span class="v amber" id="s-ms">0</span></div>
+</div>
+<div id="tr" class="panel">
+  <div class="label">SATURATION INDEX</div>
+  <div class="si-wrap"><span class="si-val" id="si">0.00</span><span class="badge" id="mode">NORMAL</span></div>
+  <div class="bar" id="sibar"><i id="sifill"></i></div>
+  <div class="ticks" id="siticks"></div>
+</div>
+<div id="log" class="panel"><div class="label" style="margin-bottom:4px">EVENT LOG</div><div id="logrows"></div></div>
+
+<div id="controls" class="panel">
+  <button id="play">❚❚</button>
+  <div class="grp" id="speeds"></div>
+  <input id="scrub" type="range" min="0" max="100" step="0.1" value="0">
+  <span id="tlabel"></span>
+</div>
+<div id="bl" class="panel">
+  <div class="label">VISUAL</div>
+  <div class="grp" style="grid-column:1/-1"><button id="v-real" class="on">Realistic</button><button id="v-tac">Tactical</button><button id="v-scale" class="on">True scale</button></div>
+  <div class="label">COLOUR</div>
+  <div class="grp" style="grid-column:1/-1"><button id="c-belief" class="on">Defender belief</button><button id="c-truth">Ground truth</button></div>
+  <div class="label">CAMERA</div>
+  <div class="grp" style="grid-column:1/-1" id="cams"></div>
+  <div class="label">LAYERS</div>
+  <div class="grp" style="grid-column:1/-1"><button id="t-shell" class="on">Shells</button><button id="t-trail" class="on">Trails</button><button id="t-label" class="on">Labels</button></div>
+</div>
+<div id="legend" class="panel">
+  <div class="label" style="margin-bottom:4px">LEGEND</div>
+  <div id="lg-belief">
+    <div class="lg"><span class="sw" style="background:#ff4d4d"></span>Assessed real (P(decoy) &lt; 0.35)</div>
+    <div class="lg"><span class="sw" style="background:#ffb020"></span>Uncertain (0.35 – 0.65)</div>
+    <div class="lg"><span class="sw" style="background:#9fb4c8"></span>Assessed decoy (&gt; 0.65)</div>
+    <div class="lg"><span class="sw" style="background:#6f8496;opacity:.6"></span>Not yet tracked (faint)</div>
+  </div>
+  <div id="lg-truth" style="display:none">
+    <div class="lg"><span class="sw" style="background:#ff4d4d"></span>Real drone</div>
+    <div class="lg"><span class="sw" style="background:#9fb4c8"></span>Decoy</div>
+  </div>
+  <div class="lg"><span class="ln" style="background:#4c9bff"></span>Missile</div>
+  <div class="lg"><span class="ln" style="background:#ffc247"></span>Gun</div>
+  <div class="lg"><span class="ln" style="background:#c07cff"></span>Laser</div>
+  <div class="lg"><span class="ln" style="background:#2ee6a6"></span>Jamming</div>
+  <div class="lg"><span class="ln" style="background:#3fd8ff"></span>Probe (ring = probed)</div>
+  <div class="sub" style="margin-top:6px">Realistic view: the marker above each drone carries these colours. True scale: life-size drones at real altitudes; turn it off to enlarge drones and exaggerate altitude ×3. Values notional.</div>
+</div>
+
+
+<script type="importmap">
+{ "imports": {
+    "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+    "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+} }
+</script>
+<script type="module">
+import * as THREE from "three";
+import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+import { EffectComposer } from "three/addons/postprocessing/EffectComposer.js";
+import { RenderPass } from "three/addons/postprocessing/RenderPass.js";
+import { UnrealBloomPass } from "three/addons/postprocessing/UnrealBloomPass.js";
+import { OutputPass } from "three/addons/postprocessing/OutputPass.js";
+import { CSS2DRenderer, CSS2DObject } from "three/addons/renderers/CSS2DRenderer.js";
+import { Sky } from "three/addons/objects/Sky.js";
+import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
+
+const P = __PAYLOAD__;
+let VEX = 1;          // altitude exaggeration: 1 in true scale, 3 otherwise
+let trueScale = true;
+const LAKE = [5200, -3900, 1100];   // x, z, radius (m)
+const CRUISE = { quad: 110, kamikaze: 260, decoy: 260 };
+const EFF_COLOR = { missile: 0x4c9bff, jammer: 0x2ee6a6, gun: 0xffc247, laser: 0xc07cff, probe: 0x3fd8ff };
+const EFF_NAME = { missile: "MSL", jammer: "EW", gun: "GUN", laser: "LSR", probe: "EW PROBE" };
+const COL = { real: new THREE.Color(0xff4d4d), unsure: new THREE.Color(0xffb020),
+              decoy: new THREE.Color(0x9fb4c8), unknown: new THREE.Color(0x6f8496) };
+// Display positions of the weapon sites around the base (the simulation itself is 2D around the asset).
+const SITES = {
+  missile: [[-700, 300], [700, 300]], gun: [[-330, -520], [330, -520]],
+  laser: [[160, 100]], jammer: [[-260, 185], [260, 185]],
+};
+const EMIT_H = { missile: 6, gun: 5, laser: 8, jammer: 26 };
+const M = P.meta;
+const T_END = M.tEnd + 3;
+
+// ------------------------------------------------------------------ helpers
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const lerp = (a, b, f) => a + (b - a) * f;
+function hash2(i, j) { const s = Math.sin(i * 127.1 + j * 311.7) * 43758.5453; return s - Math.floor(s); }
+function vnoise(x, z) {
+  const i = Math.floor(x), j = Math.floor(z), fx = x - i, fz = z - j;
+  const u = fx * fx * (3 - 2 * fx), v = fz * fz * (3 - 2 * fz);
+  const a = hash2(i, j), b = hash2(i + 1, j), c = hash2(i, j + 1), d = hash2(i + 1, j + 1);
+  return a + (b - a) * u + (c - a) * v + (a - b - c + d) * u * v;
+}
+function fbm(x, z, oct = 5) { let s = 0, a = 0.5, f = 1; for (let k = 0; k < oct; k++) { s += a * vnoise(x * f, z * f); f *= 2.03; a *= 0.5; } return s; }
+// Rolling hills around a flat base area.
+function terrainH(x, z) {
+  const r = Math.hypot(x, z);
+  if (r < 2000) return 0;                         // flat ground for the 3 km base
+  const k = Math.min(1, (r - 2000) / 1900), s = k * k * (3 - 2 * k);
+  const ridge = 1 - Math.abs(2 * fbm(x * 0.00017 - 9.2, z * 0.00017 + 3.3, 4) - 1);   // ridgelines
+  const h = 700 * Math.pow(fbm(x * 0.00028 + 17.3, z * 0.00028 - 4.1), 2.1) + 260 * ridge * ridge + 26 * fbm(x * 0.0021, z * 0.0021, 3) - 60;
+  // A lake: hills flatten towards its shore and the ground dips under the water.
+  const lk = Math.hypot(x - LAKE[0], z - LAKE[1]) / LAKE[2];
+  const bowl = lk < 1.25 ? 34 * Math.pow((1.25 - lk) / 1.25, 0.8) : 0;
+  return Math.max(h, 0) * s * clamp((lk - 0.9) / 0.7, 0, 1) - bowl;
+}
+function bsearch(arr, t, key = (v) => v) {
+  let lo = 0, hi = arr.length - 1;
+  if (hi < 0 || t < key(arr[0])) return -1;
+  while (lo < hi) { const mid = (lo + hi + 1) >> 1; if (key(arr[mid]) <= t) lo = mid; else hi = mid - 1; }
+  return lo;
+}
+
+// ------------------------------------------------------------------ data prep
+const FT = P.frameTimes;
+const drones = P.drones.map((d) => {
+  const T = [], X = [], Y = [];
+  const n = d.xy.length / 2;
+  for (let i = 0; i < n; i++) { T.push(FT[d.f0 + i]); X.push(d.xy[2 * i]); Y.push(d.xy[2 * i + 1]); }
+  if (d.end != null && (T.length === 0 || d.end > T[T.length - 1])) { T.push(d.end); X.push(d.endXY[0]); Y.push(d.endXY[1]); }
+  return { ...d, T, X, Y };
+});
+const byId = new Map(drones.map((d) => [d.id, d]));
+function groundAt(d, t) {
+  if (!d.T.length) return null;
+  const i = bsearch(d.T, t);
+  if (i < 0) return [d.X[0], d.Y[0]];
+  if (i >= d.T.length - 1) return [d.X[d.T.length - 1], d.Y[d.T.length - 1]];
+  const f = (t - d.T[i]) / (d.T[i + 1] - d.T[i] || 1);
+  return [lerp(d.X[i], d.X[i + 1], f), lerp(d.Y[i], d.Y[i + 1], f)];
+}
+function altitude(type, x, y, cruiseAlt = null) {
+  const dist = Math.hypot(x, y), cruise = cruiseAlt ?? CRUISE[type] ?? 200;
+  let a = cruise;
+  if (dist < 1500) a = 12 + (cruise - 12) * clamp((dist - M.impactRadius) / (1500 - M.impactRadius), 0, 1);
+  return terrainH(x, y) + a * VEX;
+}
+function pos3(d, t, out = new THREE.Vector3()) {
+  const g = groundAt(d, t);
+  if (!g) return null;
+  return out.set(g[0], altitude(d.type, g[0], g[1], d.alt), g[1]);
+}
+const alive = (d, t) => t >= d.spawn && (d.end == null || t < d.end) && d.T.length > 0;
+function beliefAt(d, t) {
+  const i = bsearch(d.belief, t, (b) => b[0]);
+  return i < 0 ? null : d.belief[i][1];
+}
+const probedAt = (d, t) => d.probedAt != null && d.probedAt <= t;
+
+// Event log entries
+const logEntries = [];
+for (const d of drones) {
+  if (d.end == null) continue;
+  if (d.state === "killed") {
+    const by = d.killedBy === "probe" ? "EW PROBE" : EFF_NAME[d.killedBy] || d.killedBy;
+    logEntries.push({ t: d.end, cls: d.decoy ? "dim" : "kill", text: `${by} ▸ TRK-${String(d.id).padStart(3, "0")} destroyed${d.decoy ? " (decoy)" : ""}` });
+  } else if (d.state === "leaked") {
+    logEntries.push(d.decoy
+      ? { t: d.end, cls: "dim", text: `TRK-${String(d.id).padStart(3, "0")} decoy reached base (harmless)` }
+      : { t: d.end, cls: "leak", text: `IMPACT ▸ TRK-${String(d.id).padStart(3, "0")} reached the base` });
+  }
+}
+for (const e of P.events) {
+  if (e[5] !== "probe") continue;
+  logEntries.push({ t: e[1], cls: "probe", text: `PROBE ▸ TRK-${String(e[4]).padStart(3, "0")} ${e[6] ? "reacted → likely real" : "no reaction → likely decoy"}` });
+}
+let lastMode = "NORMAL";
+for (const [t, si, mode] of P.si) {
+  if (mode !== lastMode) { logEntries.push({ t, cls: "mode", text: `MODE ▸ ${mode} (SI ${si.toFixed(2)})` }); lastMode = mode; }
+}
+logEntries.sort((a, b) => a.t - b.t);
+
+// ------------------------------------------------------------------ renderer & scene
+const host = document.getElementById("view");
+const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance", logarithmicDepthBuffer: true });
+const PR_MAX = Math.min(window.devicePixelRatio, 1.25);
+let pixelRatio = PR_MAX;
+renderer.setPixelRatio(pixelRatio);
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+host.appendChild(renderer.domElement);
+const labelRenderer = new CSS2DRenderer({ element: document.getElementById("labels") });
+
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(48, 1, 2, 120000);
+camera.position.set(5600, 3600, 7400);
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.target.set(0, 150, 0);
+controls.enableDamping = true;
+controls.maxPolarAngle = Math.PI * 0.49;
+controls.minDistance = 60;
+controls.maxDistance = 26000;
+
+// Sun: late-afternoon light from the south-west.
+const SUN_ELEV = 16, SUN_AZ = 215;
+const sunDir = new THREE.Vector3().setFromSphericalCoords(1, THREE.MathUtils.degToRad(90 - SUN_ELEV), THREE.MathUtils.degToRad(SUN_AZ));
+const hemi = new THREE.HemisphereLight(0xbcd3ec, 0x4a4030, 0.55);
+scene.add(hemi);
+const sun = new THREE.DirectionalLight(0xffe4c4, 2.6);
+sun.position.copy(sunDir).multiplyScalar(6000);
+sun.castShadow = true;
+sun.shadow.mapSize.set(2048, 2048);
+Object.assign(sun.shadow.camera, { left: -1500, right: 1500, top: 1500, bottom: -1500, near: 100, far: 14000 });
+sun.shadow.bias = -0.0004; sun.shadow.normalBias = 1.5;
+scene.add(sun, sun.target);
+
+// Physical sky (realistic) and the dark gradient dome (tactical).
+const sky = new Sky();
+sky.scale.setScalar(90000);
+const SKY_PARAMS = { turbidity: 7, rayleigh: 1.4, mieCoefficient: 0.006, mieDirectionalG: 0.82 };
+for (const [k, v] of Object.entries(SKY_PARAMS)) sky.material.uniforms[k].value = v;
+sky.material.uniforms.sunPosition.value.copy(sunDir);
+scene.add(sky);
+const darkSky = new THREE.Mesh(new THREE.SphereGeometry(60000, 32, 16), new THREE.ShaderMaterial({
+  side: THREE.BackSide, depthWrite: false, fog: false,
+  vertexShader: "varying vec3 vP; void main(){ vP = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }",
+  fragmentShader: "varying vec3 vP; void main(){ float h = clamp(vP.y, 0.0, 1.0);" +
+    "vec3 top = vec3(0.010,0.018,0.032); vec3 hor = vec3(0.045,0.085,0.125);" +
+    "gl_FragColor = vec4(mix(hor, top, pow(h, 0.45)), 1.0); }",
+}));
+scene.add(darkSky);
+// Image-based lighting from the same sky, so metal and paint pick up the sky colour.
+const pmrem = new THREE.PMREMGenerator(renderer);
+const envSky = new Sky(); envSky.scale.setScalar(1000);
+for (const [k, v] of Object.entries(SKY_PARAMS)) envSky.material.uniforms[k].value = v;
+envSky.material.uniforms.sunPosition.value.copy(sunDir);
+const envScene = new THREE.Scene(); envScene.add(envSky);
+const envMap = pmrem.fromScene(envScene, 0, 1, 2000).texture;
+
+const composer = new EffectComposer(renderer, new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, samples: 4 }));
+composer.addPass(new RenderPass(scene, camera));
+const bloom = new UnrealBloomPass(new THREE.Vector2(512, 512), 0.55, 0.4, 0.3);
+composer.addPass(bloom);
+composer.addPass(new OutputPass());
+
+// ------------------------------------------------------------------ terrain
+function noiseTexture(size, lo, hi, scale) {
+  const c = document.createElement("canvas"); c.width = c.height = size; const g = c.getContext("2d");
+  const img = g.createImageData(size, size);
+  for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) {
+    const n = 0.75 * fbm(x * scale, y * scale, 4) + 0.25 * hash2(x, y);
+    const v = Math.round(lo + (hi - lo) * n), i = (y * size + x) * 4;
+    img.data[i] = img.data[i + 1] = img.data[i + 2] = v; img.data[i + 3] = 255;
+  }
+  g.putImageData(img, 0, 0);
+  const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace;
+  t.anisotropy = 8; return t;
+}
+const terrainGeo = new THREE.PlaneGeometry(36000, 36000, 360, 360);
+terrainGeo.rotateX(-Math.PI / 2);
+{
+  const p = terrainGeo.attributes.position;
+  for (let i = 0; i < p.count; i++) p.setY(i, terrainH(p.getX(i), p.getZ(i)));
+  terrainGeo.computeVertexNormals();
+  const nrm = terrainGeo.attributes.normal, cols = new Float32Array(p.count * 3);
+  const grass = new THREE.Color(0x4f6e2c), darkGrass = new THREE.Color(0x2e4a1e), dry = new THREE.Color(0x9a8650),
+        soil = new THREE.Color(0x6b5236), rock = new THREE.Color(0x857d70), c = new THREE.Color();
+  for (let i = 0; i < p.count; i++) {
+    const x = p.getX(i), z = p.getZ(i), h = p.getY(i), r = Math.hypot(x, z);
+    const n1 = fbm(x * 0.0011 + 3.1, z * 0.0011 - 7.7, 4), n2 = fbm(x * 0.004, z * 0.004, 3);
+    c.copy(grass).lerp(darkGrass, clamp((n1 - 0.35) * 2.2, 0, 1));
+    c.lerp(dry, clamp((0.42 - n2) * 2.5, 0, 0.7));                  // dry patches
+    if (Math.sin(x * 0.0021 + 1.3) * Math.sin(z * 0.0017) > 0.62 && h < 60) c.lerp(soil, 0.55); // ploughed fields
+    c.lerp(rock, clamp((1 - nrm.getY(i)) * 6 + (h - 520) / 260, 0, 0.85));   // slopes and high ground
+    if (r < 2100) c.lerp(dry, 0.25);                                  // dry ground outside the fence
+    const lk = Math.hypot(x - LAKE[0], z - LAKE[1]) / LAKE[2];
+    if (lk < 1.3) c.lerp(soil, clamp((1.3 - lk) * 3, 0, 0.8));          // muddy shore
+    cols[i * 3] = c.r; cols[i * 3 + 1] = c.g; cols[i * 3 + 2] = c.b;
+  }
+  terrainGeo.setAttribute("color", new THREE.BufferAttribute(cols, 3));
+}
+const detail = noiseTexture(256, 150, 255, 0.06); detail.repeat.set(420, 420);
+const terrainMat = new THREE.MeshStandardMaterial({ vertexColors: true, map: detail, roughness: 0.97, metalness: 0 });
+// Ground detail at three scales, so the surface stays textured from 20 m to 20 km away.
+terrainMat.onBeforeCompile = (sh) => {
+  sh.fragmentShader = sh.fragmentShader.replace("#include <map_fragment>",
+    "vec3 dA = texture2D(map, vMapUv).rgb; vec3 dB = texture2D(map, vMapUv * 9.7).rgb; vec3 dC = texture2D(map, vMapUv * 0.083).rgb;" +
+    "diffuseColor.rgb *= (0.45 * dA + 0.35 * dB + 0.20 * dC) * 1.22;");
+};
+const terrainReal = new THREE.Mesh(terrainGeo, terrainMat);
+terrainReal.receiveShadow = true;
+const terrainTac = new THREE.Mesh(terrainGeo, new THREE.MeshStandardMaterial({ color: 0x14212d, roughness: 1, metalness: 0, flatShading: true }));
+const terrainWire = new THREE.Mesh(terrainGeo, new THREE.MeshBasicMaterial({ color: 0x24506a, wireframe: true, transparent: true, opacity: 0.13, depthWrite: false }));
+terrainWire.position.y = 0.6;
+scene.add(terrainReal, terrainTac, terrainWire);
+
+// Geometry helper: transform a primitive and paint it one colour, for merging into one mesh.
+function part(geo, color, x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0, sx = 1, sy = 1, sz = 1) {
+  const g = geo.index ? geo.toNonIndexed() : geo.clone();
+  g.applyMatrix4(new THREE.Matrix4().compose(new THREE.Vector3(x, y, z),
+    new THREE.Quaternion().setFromEuler(new THREE.Euler(rx, ry, rz)), new THREE.Vector3(sx, sy, sz)));
+  const c = new THREE.Color(color), n = g.attributes.position.count, a = new Float32Array(n * 3);
+  for (let i = 0; i < n; i++) { a[i * 3] = c.r; a[i * 3 + 1] = c.g; a[i * 3 + 2] = c.b; }
+  g.setAttribute("color", new THREE.BufferAttribute(a, 3));
+  for (const k of Object.keys(g.attributes)) if (!["position", "normal", "color"].includes(k)) g.deleteAttribute(k);
+  return g;
+}
+const paintMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.72, metalness: 0.25, envMapIntensity: 0.7 });
+function solid(parts, shadow = true) {
+  const m = new THREE.Mesh(mergeGeometries(parts), paintMat);
+  m.castShadow = shadow; m.receiveShadow = true; return m;
+}
+
+// Forest patches (instanced): exaggerated in size, like altitude, so they read from a distance.
+const realOnly = new THREE.Group(); scene.add(realOnly);
+const tacOnly = new THREE.Group(); scene.add(tacOnly);
+{
+  const tree = mergeGeometries([
+    part(new THREE.CylinderGeometry(0.6, 0.9, 6, 6), 0x4a3a2a, 0, 3, 0),
+    part(new THREE.ConeGeometry(5.5, 13, 7), 0x2f4a23, 0, 11, 0),
+    part(new THREE.ConeGeometry(4.2, 10, 7), 0x35552a, 0, 17, 0),
+  ]);
+  const pts = [];
+  for (let gx = -15000; gx <= 15000; gx += 58) for (let gz = -15000; gz <= 15000; gz += 58) {
+    const x = gx + (hash2(gx, gz) - 0.5) * 50, z = gz + (hash2(gz, gx) - 0.5) * 50, r = Math.hypot(x, z);
+    if (r < 2150 || r > 15000 || Math.hypot(x - LAKE[0], z - LAKE[1]) < LAKE[2] * 1.35) continue;
+    const forest = fbm(x * 0.0007 + 40, z * 0.0007 - 12, 4);
+    if (forest < 0.56 || hash2(x * 0.37, z * 0.53) > (forest - 0.5) * 3) continue;
+    pts.push([x, z]);
+  }
+  const inst = new THREE.InstancedMesh(tree, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.9 }), pts.length);
+  const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), s = new THREE.Vector3(), v = new THREE.Vector3(), up = new THREE.Vector3(0, 1, 0), col = new THREE.Color();
+  pts.forEach(([x, z], i) => {
+    const k = 0.75 + 0.55 * hash2(x, z);   // 15-28 m trees
+    q.setFromAxisAngle(up, hash2(z, x) * 6.28); s.set(k, k * (0.9 + 0.3 * hash2(x + 1, z)), k);
+    m4.compose(v.set(x, terrainH(x, z) - 1, z), q, s); inst.setMatrixAt(i, m4);
+    inst.setColorAt(i, col.setHSL(0.27 + 0.05 * hash2(x, z + 3), 0.35, 0.55 + 0.25 * hash2(x + 5, z)));
+  });
+  inst.receiveShadow = true;
+  realOnly.add(inst);
+}
+
+// Ripple normal map generated here (no external image): a tileable height field of crossing waves.
+function waterNormalTexture(size = 256) {
+  const H = new Float32Array(size * size), TAU = Math.PI * 2;
+  const waves = [[3, 1, 1.0], [-2, 3, 0.7], [5, -2, 0.45], [-7, -4, 0.3], [9, 6, 0.2], [-11, 7, 0.15], [13, -12, 0.1]];
+  for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) {
+    let h = 0;
+    for (const [kx, ky, a] of waves) h += a * Math.sin(TAU * (kx * x + ky * y) / size + kx * 1.7);
+    H[y * size + x] = h;
+  }
+  const c = document.createElement("canvas"); c.width = c.height = size; const g = c.getContext("2d");
+  const img = g.createImageData(size, size);
+  for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) {
+    const hx = H[y * size + (x + 1) % size] - H[y * size + (x - 1 + size) % size];
+    const hy = H[((y + 1) % size) * size + x] - H[((y - 1 + size) % size) * size + x];
+    const n = new THREE.Vector3(-hx * 2.2, -hy * 2.2, 1).normalize(), i = (y * size + x) * 4;
+    img.data[i] = (n.x * 0.5 + 0.5) * 255; img.data[i + 1] = (n.y * 0.5 + 0.5) * 255; img.data[i + 2] = (n.z * 0.5 + 0.5) * 255; img.data[i + 3] = 255;
+  }
+  g.putImageData(img, 0, 0);
+  const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(60, 60); return t;
+}
+const waterNormals = waterNormalTexture();
+const waterMat = new THREE.MeshStandardMaterial({ color: 0x14303a, roughness: 0.12, metalness: 0.0, normalMap: waterNormals,
+  normalScale: new THREE.Vector2(0.45, 0.45), envMapIntensity: 0.75 });
+const water = new THREE.Mesh(new THREE.CircleGeometry(LAKE[2] * 1.3, 96), waterMat);
+water.rotation.x = -Math.PI / 2; water.position.set(LAKE[0], -2, LAKE[1]); water.receiveShadow = true;
+realOnly.add(water);
+
+// ------------------------------------------------------------------ base
+// Layout after real military airfields: a 2.7 km runway with a full-length parallel taxiway,
+// hardened aircraft shelters in dispersal areas at both ends, an operations apron, control
+// tower, hangars, technical and domestic areas, a bunded fuel farm, a separate double-fenced
+// munitions area with earth-covered igloos, a perimeter fence and road, and air-defence
+// weapons dug into earth revetments. All sizes are life-size (metres).
+const baseGroup = new THREE.Group();
+scene.add(baseGroup);
+const BASE = { runwayZ: -380, runwayLen: 2700, runwayW: 45, taxiZ: -250, fence: [-1560, 1560, -560, 1060] };
+function runwayTexture() {
+  // 1 px = 0.66 m along the runway, 0.66 m across.
+  const W = 4096, H = 68, k = W / BASE.runwayLen; const c = document.createElement("canvas"); c.width = W; c.height = H;
+  const g = c.getContext("2d");
+  g.fillStyle = "#2b2d2f"; g.fillRect(0, 0, W, H);
+  for (let i = 0; i < 9000; i++) { const v = hash2(i, 1) > 0.5 ? 255 : 0; g.fillStyle = `rgba(${v},${v},${v},0.035)`; g.fillRect(hash2(i, 2) * W, hash2(i, 3) * H, 5, 2); }
+  for (let i = 0; i < 140; i++) { g.fillStyle = "rgba(10,10,10,0.25)"; g.fillRect(hash2(i, 9) * W, H / 2 - 9 + hash2(i, 8) * 18, 30 + hash2(i, 7) * 80, 2); } // tyre marks
+  const m = (x0, y0, w, h, col = "#e7e6df") => { g.fillStyle = col; g.fillRect(x0 * k, y0 / BASE.runwayW * H, w * k, h / BASE.runwayW * H); };
+  m(0, 1, BASE.runwayLen, 0.9); m(0, BASE.runwayW - 1.9, BASE.runwayLen, 0.9);           // edge lines
+  for (let x = 150; x < BASE.runwayLen - 150; x += 50) m(x, 22, 30, 0.9);                 // centreline 30 m stripe, 20 m gap
+  for (const end of [0, 1]) {
+    const at = (d, w) => (end ? BASE.runwayLen - d - w : d);
+    for (let s = 0; s < 12; s++) { const y = 3 + s * (39 / 12); if (s === 5 || s === 6) continue; m(at(6, 30), y, 30, 1.8); } // threshold "piano keys"
+    for (const d of [150, 300, 450]) for (const y of [6, 10, 34, 38]) m(at(d, 22.5), y - 1, 22.5, 1.8);                     // touchdown-zone bars
+    for (const y of [9, 35]) m(at(400, 45), y - 3, 45, 6);                                                                    // aiming point
+    // runway designation numbers (09 at the west end, 27 at the east end)
+    g.save(); g.fillStyle = "#e7e6df"; g.font = `bold ${Math.round(H * 0.5)}px sans-serif`; g.textAlign = "center"; g.textBaseline = "middle";
+    const x = at(55, 18) * k + 9 * k; g.translate(x, H / 2); g.rotate(end ? -Math.PI / 2 : Math.PI / 2); g.fillText(end ? "27" : "09", 0, 0); g.restore();
+  }
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 16; return t;
+}
+function stripeTexture(len, wid, base, line, dash = 0) {
+  const c = document.createElement("canvas"); c.width = 512; c.height = 32; const g = c.getContext("2d");
+  g.fillStyle = base; g.fillRect(0, 0, 512, 32);
+  for (let i = 0; i < 900; i++) { const v = hash2(i, 4) > 0.5 ? 255 : 0; g.fillStyle = `rgba(${v},${v},${v},0.04)`; g.fillRect(hash2(i, 5) * 512, hash2(i, 6) * 32, 4, 2); }
+  g.fillStyle = line;
+  if (dash) for (let x = 0; x < 512; x += dash * 2) g.fillRect(x, 15, dash, 2); else g.fillRect(0, 15, 512, 2);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; t.wrapS = THREE.RepeatWrapping;
+  t.repeat.set(Math.max(1, len / 300), 1); return t;
+}
+const concrete = noiseTexture(256, 196, 226, 0.03); concrete.repeat.set(10, 10);
+const overlay = (mat, f = -2) => Object.assign(mat, { polygonOffset: true, polygonOffsetFactor: f, polygonOffsetUnits: f });
+function slab(w, d, x, z, mat, rot = 0, y = 0.3) {
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(w, d), mat);
+  m.rotation.set(-Math.PI / 2, 0, rot); m.position.set(x, y, z); m.receiveShadow = true; return m;
+}
+const asphalt = overlay(new THREE.MeshStandardMaterial({ color: 0x35373a, roughness: 0.92 }), -3);
+const concreteMat = overlay(new THREE.MeshStandardMaterial({ color: 0x9d9a92, map: concrete, roughness: 0.95 }), -2);
+const lawnMat = overlay(new THREE.MeshStandardMaterial({ color: 0x5f7a3b, map: detail, roughness: 1 }), -1);
+{
+  const B = BASE;
+  // Mown grass inside the fence
+  realOnly.add(slab(B.fence[1] - B.fence[0], B.fence[3] - B.fence[2], 0, (B.fence[2] + B.fence[3]) / 2, lawnMat, 0, 0.15));
+  // Runway, blast pads with chevrons, parallel taxiway, link taxiways
+  const rw = new THREE.Mesh(new THREE.PlaneGeometry(B.runwayLen, B.runwayW), overlay(new THREE.MeshStandardMaterial({ map: runwayTexture(), roughness: 0.85 }), -5));
+  rw.rotation.x = -Math.PI / 2; rw.position.set(0, 0.5, B.runwayZ); rw.receiveShadow = true; realOnly.add(rw);
+  const chevrons = (() => {
+    const c = document.createElement("canvas"); c.width = 256; c.height = 128; const g = c.getContext("2d");
+    g.fillStyle = "#34363a"; g.fillRect(0, 0, 256, 128); g.strokeStyle = "#d7b33a"; g.lineWidth = 9;
+    for (let x = -64; x < 300; x += 64) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x + 40, 64); g.lineTo(x, 128); g.stroke(); }
+    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+  })();
+  for (const sx of [-1, 1]) {
+    const bp = slab(60, B.runwayW, sx * (B.runwayLen / 2 + 30), B.runwayZ, overlay(new THREE.MeshStandardMaterial({ map: chevrons, roughness: 0.9 }), -5), sx > 0 ? Math.PI : 0, 0.5);
+    realOnly.add(bp);
+  }
+  const taxiMat = overlay(new THREE.MeshStandardMaterial({ map: stripeTexture(2500, 23, "#383a3d", "#d8b43c"), roughness: 0.9 }), -4);
+  realOnly.add(slab(2500, 23, 0, B.taxiZ, taxiMat, 0, 0.45));
+  for (const x of [-1200, -600, 0, 600, 1200]) realOnly.add(slab(23, B.taxiZ - B.runwayZ - B.runwayW / 2, x, (B.taxiZ + B.runwayZ + B.runwayW / 2) / 2, asphalt, 0, 0.42));
+  // Operations apron north of the taxiway
+  realOnly.add(slab(520, 140, -120, -160, concreteMat, 0, 0.35));
+  realOnly.add(slab(23, 60, -120, -215, asphalt, 0, 0.4));
+  // Dispersal areas: loop taxiways leading to hardened aircraft shelters
+  const HAS = [];
+  for (const sx of [-1, 1]) {
+    const cx = sx * 1150;
+    realOnly.add(slab(23, 260, cx, -110, asphalt, 0, 0.42));                         // spine from the taxiway
+    for (let i = 0; i < 5; i++) {
+      const hx = cx + (i - 2) * 85, hz = 60 + (i % 2) * 40;
+      realOnly.add(slab(18, hz + 20, hx, (hz - 20) / 2, asphalt, 0, 0.42));            // stub to each shelter door
+      realOnly.add(slab(Math.abs(hx - cx) + 23, 18, (hx + cx) / 2, -20, asphalt, 0, 0.42));
+      HAS.push([hx, hz, i % 2 === 0]);                                                 // even ones hold a fighter
+    }
+  }
+  // Roads: perimeter road, main road from the north gate, links between areas
+  const roadMat = overlay(new THREE.MeshStandardMaterial({ map: stripeTexture(3000, 8, "#3a3c3e", "#cfcfc8", 6), roughness: 0.9 }), -3);
+  const [x0, x1, z0, z1] = B.fence;
+  realOnly.add(slab(x1 - x0 - 40, 7, 0, z1 - 25, roadMat), slab(x1 - x0 - 40, 7, 0, z0 + 22, roadMat));
+  realOnly.add(slab(7, z1 - z0 - 40, x0 + 25, (z0 + z1) / 2, roadMat, 0), slab(7, z1 - z0 - 40, x1 - 25, (z0 + z1) / 2, roadMat, 0));
+  realOnly.add(slab(9, 1300, 0, 430, roadMat), slab(1700, 8, -120, 140, roadMat), slab(8, 600, -900, 400, roadMat), slab(8, 600, 900, 520, roadMat));
+  realOnly.add(slab(9, 900, 0, z1 + 450, roadMat));                                   // road out of the main gate
+
+  // Buildings and structures (merged into one shadow-casting mesh)
+  const P_ = [], WALL = 0xbdb5a6, ROOF = 0x5a5f63, CONC = 0xa9a69e, GRASSY = 0x5d7238;
+  const building = (x, z, w, d, h, wall = WALL, roof = ROOF, ry = 0) => {
+    P_.push(part(new THREE.BoxGeometry(w, h, d), wall, x, h / 2, z, 0, ry));
+    P_.push(part(new THREE.BoxGeometry(w + 1.2, 0.8, d + 1.2), roof, x, h + 0.4, z, 0, ry));
+    for (const s of [-1, 1]) P_.push(part(new THREE.BoxGeometry(w * 0.8, h * 0.28, 0.25), 0x34414b, x, h * 0.6, z + s * (d / 2 + 0.1), 0, ry));
+  };
+  // Hardened aircraft shelters: concrete arches with a steel door, facing the taxiway
+  for (const [hx, hz, occupied] of HAS) {
+    P_.push(part(new THREE.CylinderGeometry(15, 15, 38, 24, 1, true, -Math.PI / 2, Math.PI), CONC, hx, 0, hz + 19, -Math.PI / 2, 0, 0, 1, 1, 0.75));
+    P_.push(part(new THREE.BoxGeometry(31, 11.5, 1.5), CONC, hx, 5.7, hz + 38.5));                       // back wall
+    P_.push(part(new THREE.BoxGeometry(27, 10.5, 1.2), 0x5f6467, hx + (occupied ? 26 : 0), 5.2, hz - 0.2)); // door, slid open if occupied
+    P_.push(part(new THREE.BoxGeometry(31, 1.2, 4), CONC, hx, 11.2, hz + 1.5));
+  }
+  // Control tower with a glass cab
+  P_.push(part(new THREE.BoxGeometry(9, 26, 9), WALL, -450, 13, -105));
+  P_.push(part(new THREE.CylinderGeometry(7.5, 7, 5, 8), 0x28414f, -450, 28.5, -105));
+  P_.push(part(new THREE.CylinderGeometry(8.2, 8.2, 1, 8), ROOF, -450, 31.5, -105));
+  building(-455, -75, 40, 18, 7);                                                      // tower base / fire station
+  // Maintenance hangars (arched roofs)
+  for (const x of [250, 345]) {
+    P_.push(part(new THREE.BoxGeometry(70, 12, 62), 0x9aa0a4, x, 6, -150));
+    P_.push(part(new THREE.CylinderGeometry(35, 35, 62, 24, 1, false, -Math.PI / 2, Math.PI), 0x8a9095, x, 12, -150, -Math.PI / 2, 0, 0, 1, 1, 0.32));
+  }
+  // Command bunker (the protected asset): earth-covered, with a concrete entrance and masts
+  P_.push(part(new THREE.SphereGeometry(32, 24, 10, 0, Math.PI * 2, 0, Math.PI / 2), GRASSY, 0, 0, 0, 0, 0, 0, 1, 0.32, 0.8));
+  P_.push(part(new THREE.BoxGeometry(12, 5, 14), CONC, 0, 2.5, -27));
+  for (const x of [-14, 14]) P_.push(part(new THREE.CylinderGeometry(0.25, 0.35, 22, 6), 0x8a8f94, x, 11, 12));
+  building(70, 40, 46, 20, 9); building(-70, 50, 36, 22, 8);
+  // Technical area
+  [[-320, 230, 60, 30, 10], [-220, 260, 44, 24, 8], [220, 240, 70, 36, 11], [330, 280, 50, 28, 9], [-420, 320, 38, 20, 7]]
+    .forEach(([x, z, w, d, h]) => building(x, z, w, d, h));
+  // Domestic area: barracks rows, mess, headquarters
+  for (let r = 0; r < 3; r++) for (let i = 0; i < 6; i++) building(-560 + i * 110, 560 + r * 90, 62, 13, 9, 0xc9c1b0, 0x7a4a3a);
+  building(320, 600, 70, 34, 10, 0xd0c7b4, 0x6a4536); building(330, 760, 90, 30, 12, 0xd7d0c0, 0x5a5f63);
+  P_.push(part(new THREE.CylinderGeometry(1.6, 1.6, 30, 8), 0x8a8f94, 470, 15, 700)); // water tower
+  P_.push(part(new THREE.CylinderGeometry(8, 6, 8, 16), 0xd8d6d0, 470, 34, 700));
+  // Fuel farm: tanks inside an earth bund
+  const FF = [-1060, 470];
+  for (let i = 0; i < 6; i++) P_.push(part(new THREE.CylinderGeometry(13, 13, 13, 24), 0xe2dfd6, FF[0] - 60 + (i % 3) * 60, 6.5, FF[1] - 30 + Math.floor(i / 3) * 60));
+  for (const [w, d, x, z] of [[210, 6, 0, -70], [210, 6, 0, 70], [6, 146, -105, 0], [6, 146, 105, 0]])
+    P_.push(part(new THREE.BoxGeometry(w, 3, d), 0x6b6a4e, FF[0] + x, 1.5, FF[1] + z));
+  // Munitions area: earth-covered igloos with concrete headwalls, behind a double fence
+  const MA = [1050, 720];
+  for (let i = 0; i < 8; i++) {
+    const ix = MA[0] - 150 + (i % 4) * 100, iz = MA[1] - 60 + Math.floor(i / 4) * 130;
+    P_.push(part(new THREE.CylinderGeometry(8, 8, 26, 16, 1, false, -Math.PI / 2, Math.PI), GRASSY, ix, 0, iz, -Math.PI / 2));
+    P_.push(part(new THREE.BoxGeometry(18, 7, 1.5), CONC, ix, 3.5, iz - 13));
+  }
+  baseGroup.add(solid(P_));
+  // Fences: posts every 20 m and three wires (perimeter, plus a double fence around munitions)
+  const fenceRect = (xa, xb, za, zb) => {
+    const posts = [], wire = [];
+    const corners = [[xa, za], [xb, za], [xb, zb], [xa, zb], [xa, za]];
+    for (let c = 0; c < 4; c++) {
+      const [ax, az] = corners[c], [bx, bz] = corners[c + 1], len = Math.hypot(bx - ax, bz - az);
+      for (let s = 0; s < len; s += 20) { const f = s / len; posts.push(part(new THREE.BoxGeometry(0.15, 2.6, 0.15), 0x8b8f92, ax + (bx - ax) * f, 1.3, az + (bz - az) * f)); }
+      for (const h of [0.9, 1.7, 2.5]) wire.push(new THREE.Vector3(ax, h, az), new THREE.Vector3(bx, h, bz));
+    }
+    realOnly.add(solid(posts, false));
+    realOnly.add(new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(wire), new THREE.LineBasicMaterial({ color: 0x6f7376, transparent: true, opacity: 0.8 })));
+  };
+  fenceRect(x0, x1, z0, z1);
+  fenceRect(MA[0] - 220, MA[0] + 220, MA[1] - 120, MA[1] + 190);
+  fenceRect(MA[0] - 232, MA[0] + 232, MA[1] - 132, MA[1] + 202);
+  realOnly.add(slab(460, 330, MA[0], MA[1] + 35, overlay(new THREE.MeshStandardMaterial({ color: 0x7a7458, roughness: 1 }), -1), 0, 0.2));
+  // Trees around the domestic and technical areas
+  {
+    const tree = mergeGeometries([
+      part(new THREE.CylinderGeometry(0.25, 0.35, 3, 6), 0x4a3a2a, 0, 1.5, 0),
+      part(new THREE.SphereGeometry(3.2, 8, 6), 0x3f5e2a, 0, 5.5, 0, 0, 0, 0, 1, 1.15, 1),
+    ]);
+    const spots = [];
+    for (let i = 0; i < 420; i++) {
+      const x = -700 + hash2(i, 31) * 1250, z = 470 + hash2(i, 32) * 520;
+      if (Math.abs(x) < 12 || ((x + 560) % 110 + 110) % 110 < 70 && ((z - 560) % 90 + 90) % 90 < 20) continue;
+      spots.push([x, z]);
+    }
+    for (let i = 0; i < 160; i++) spots.push([-1450 + hash2(i, 33) * 2900, z1 - 60 + hash2(i, 34) * 40]);   // tree line inside the north fence
+    const inst = new THREE.InstancedMesh(tree, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.9 }), spots.length);
+    const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), v = new THREE.Vector3(), sc = new THREE.Vector3(), col = new THREE.Color();
+    spots.forEach(([x, z], i) => {
+      const k = 0.9 + 0.6 * hash2(x, z); m4.compose(v.set(x, 0, z), q, sc.set(k, k, k)); inst.setMatrixAt(i, m4);
+      inst.setColorAt(i, col.setHSL(0.26 + 0.05 * hash2(z, x), 0.38, 0.62 + 0.2 * hash2(x + 3, z)));
+    });
+    inst.castShadow = true; inst.receiveShadow = true; realOnly.add(inst);
+  }
+  // Parked aircraft: fighters on the apron and in some shelters, a transport on the apron
+  const sweptWing = (span, root, tip, sweep) => {
+    const s = new THREE.Shape(); s.moveTo(0, root / 2); s.lineTo(span / 2, root / 2 - sweep); s.lineTo(span / 2, root / 2 - sweep - tip);
+    s.lineTo(0, -root / 2); s.lineTo(-span / 2, root / 2 - sweep - tip); s.lineTo(-span / 2, root / 2 - sweep); s.lineTo(0, root / 2);
+    const g = new THREE.ExtrudeGeometry(s, { depth: 0.25, bevelEnabled: false }); g.rotateX(Math.PI / 2); return g;
+  };
+  const GREY = 0x8b9196, DARK = 0x4a4f53;
+  const fighter = mergeGeometries([
+    part(new THREE.CylinderGeometry(0.75, 0.95, 15, 12), GREY, 0, 2.4, 0, Math.PI / 2),
+    part(new THREE.ConeGeometry(0.75, 3.2, 12), GREY, 0, 2.4, 9.1, Math.PI / 2),
+    part(new THREE.SphereGeometry(0.6, 10, 8), 0x23323d, 0, 3.1, 5.2, 0, 0, 0, 1, 0.8, 2.2),
+    part(sweptWing(13, 7, 1.8, 5.2), GREY, 0, 2.3, -1.5),
+    part(sweptWing(5.8, 2.6, 1.0, 1.8), GREY, 0, 2.4, -6.6),
+    ...[-1.4, 1.4].map((x) => part(new THREE.BoxGeometry(0.2, 3.4, 2.8), GREY, x, 4.3, -5.8, 0, 0, x * 0.12)),
+    ...[-0.6, 0.6].map((x) => part(new THREE.CylinderGeometry(0.55, 0.55, 0.8, 10), DARK, x, 2.3, -7.7, Math.PI / 2)),
+    ...[[0, 6.5], [-1.6, -1.5], [1.6, -1.5]].map(([x, z]) => part(new THREE.CylinderGeometry(0.35, 0.35, 0.3, 10), 0x1c1d1e, x, 0.35, z, 0, 0, Math.PI / 2)),
+  ]);
+  const transport = mergeGeometries([
+    part(new THREE.CylinderGeometry(2.1, 2.1, 26, 14), 0x7d8487, 0, 4.2, 0, Math.PI / 2),
+    part(new THREE.SphereGeometry(2.1, 14, 10), 0x7d8487, 0, 4.2, 13, 0, 0, 0, 1, 1, 1.4),
+    part(new THREE.ConeGeometry(2.1, 9, 14), 0x7d8487, 0, 5.2, -17.5, -Math.PI / 2 + 0.12),
+    part(sweptWing(40, 4.8, 2.6, 0.6), 0x7d8487, 0, 6.6, 1.5),
+    part(sweptWing(16, 3.6, 1.8, 0.8), 0x7d8487, 0, 9.5, -19),
+    part(new THREE.BoxGeometry(0.4, 7, 5), 0x7d8487, 0, 9.2, -18.5),
+    ...[-12, -6, 6, 12].map((x) => part(new THREE.CylinderGeometry(0.7, 0.8, 4.5, 10), DARK, x, 6.2, 3.2, Math.PI / 2)),
+  ]);
+  const acMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.55, metalness: 0.35, envMapIntensity: 0.9 });
+  const place = (geo, x, z, ry) => { const m = new THREE.Mesh(geo, acMat); m.position.set(x, 0.4, z); m.rotation.y = ry; m.castShadow = true; m.receiveShadow = true; realOnly.add(m); };
+  for (let i = 0; i < 4; i++) place(fighter, -330 + i * 40, -150, Math.PI);           // fighters on the flight line, nose to the taxiway
+  place(transport, 30, -170, Math.PI * 0.5);
+  for (const [hx, hz] of HAS.filter((h) => h[2])) place(fighter, hx, hz + 14, Math.PI);   // fighters in the open shelters
+}
+// Simple tactical-mode base
+{
+  const pad = new THREE.Mesh(new THREE.CircleGeometry(1000, 96), new THREE.MeshStandardMaterial({ color: 0x0f1a24, roughness: 0.95 }));
+  pad.rotation.x = -Math.PI / 2; pad.position.y = 0.3; tacOnly.add(pad);
+  const rw = new THREE.Mesh(new THREE.BoxGeometry(BASE.runwayLen, 1.2, BASE.runwayW), new THREE.MeshStandardMaterial({ color: 0x1a2732, roughness: 0.9 }));
+  rw.position.set(0, 0.8, BASE.runwayZ); tacOnly.add(rw);
+  const ring = new THREE.Mesh(new THREE.RingGeometry(M.impactRadius - 4, M.impactRadius + 4, 96), new THREE.MeshBasicMaterial({ color: 0xff4d4d, transparent: true, opacity: 0.5 }));
+  ring.rotation.x = -Math.PI / 2; ring.position.y = 1.5; tacOnly.add(ring);
+}
+
+// Radar: trailer with a rotating flat-panel array, on a raised earth mound
+const RADAR_POS = [-150, 230];
+const radarHead = new THREE.Group();
+{
+  const mound = solid([part(new THREE.CylinderGeometry(22, 34, 7, 24), 0x617242, 0, 3.5, 0)]);
+  const trailer = solid([
+    part(new THREE.BoxGeometry(16, 5, 30), 0x4b5338, 0, 4, 0),
+    ...[-10, 0, 10].flatMap((z) => [-8, 8].map((x) => part(new THREE.CylinderGeometry(2.4, 2.4, 2, 12), 0x1c1d1e, x, 2.4, z, 0, 0, Math.PI / 2))),
+    part(new THREE.CylinderGeometry(2.2, 3, 50, 10), 0x5b6148, 0, 31, 0),
+  ]);
+  trailer.scale.setScalar(0.45); trailer.position.y = 7;
+  const g = new THREE.Group(); g.add(mound, trailer); g.position.set(RADAR_POS[0], 0, RADAR_POS[1]); realOnly.add(g);
+  const tacMast = solid([part(new THREE.CylinderGeometry(2.2, 3, 50, 10), 0x5b6148, 0, 31, 0)]);
+  tacMast.position.set(RADAR_POS[0], 0, RADAR_POS[1]); tacOnly.add(tacMast);
+  const array = solid([
+    part(new THREE.BoxGeometry(32, 15, 2.5), 0x6c7257, 0, 0, 0),
+    part(new THREE.BoxGeometry(29, 12.5, 0.6), 0x2d3136, 0, 0, 1.5),
+    part(new THREE.BoxGeometry(6, 6, 6), 0x4b5338, 0, -6, -3),
+  ]);
+  array.rotation.x = -0.25; array.scale.setScalar(0.45); radarHead.add(array);
+  radarHead.position.set(RADAR_POS[0], 7 + 62 * 0.45, RADAR_POS[1]); scene.add(radarHead);
+}
+const sweep = new THREE.Mesh(new THREE.CircleGeometry(M.radarRange, 64, 0, 0.42),
+  new THREE.MeshBasicMaterial({ color: 0x3fd8ff, transparent: true, opacity: 0.035, blending: THREE.AdditiveBlending,
+    depthWrite: false, depthTest: false, side: THREE.DoubleSide }));
+sweep.rotation.x = -Math.PI / 2; sweep.position.y = 4; sweep.renderOrder = 2;
+const sweepPivot = new THREE.Group(); sweepPivot.add(sweep); tacOnly.add(sweepPivot);
+
+function groundRing(r, color, opacity, dashed = false) {
+  const pts = [];
+  for (let i = 0; i <= 256; i++) { const a = (i / 256) * Math.PI * 2; const x = Math.cos(a) * r, z = Math.sin(a) * r; pts.push(new THREE.Vector3(x, terrainH(x, z) + 6, z)); }
+  const g = new THREE.BufferGeometry().setFromPoints(pts);
+  const m = dashed ? new THREE.LineDashedMaterial({ color, transparent: true, opacity, dashSize: 60, gapSize: 50 })
+                   : new THREE.LineBasicMaterial({ color, transparent: true, opacity });
+  const l = new THREE.Line(g, m); if (dashed) l.computeLineDistances(); return l;
+}
+tacOnly.add(groundRing(M.radarRange, 0x3fd8ff, 0.35, true));
+
+// Engagement shells
+const shells = new THREE.Group(); scene.add(shells);
+for (const [name, r] of Object.entries(P.ranges)) {
+  const color = EFF_COLOR[name];
+  shells.add(groundRing(r.max, color, 0.55));
+  const dome = new THREE.Mesh(new THREE.SphereGeometry(r.max, 64, 18, 0, Math.PI * 2, 0, Math.PI / 2),
+    new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.012, side: THREE.DoubleSide, depthWrite: false, blending: THREE.AdditiveBlending }));
+  dome.scale.y = 0.3; shells.add(dome);
+  for (const lat of [0.25, 0.5, 0.75]) {
+    const rr = r.max * Math.cos(lat * Math.PI / 2), yy = r.max * Math.sin(lat * Math.PI / 2) * 0.3;
+    const pts = [];
+    for (let i = 0; i <= 160; i++) { const a = (i / 160) * Math.PI * 2; pts.push(new THREE.Vector3(Math.cos(a) * rr, yy, Math.sin(a) * rr)); }
+    shells.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts),
+      new THREE.LineBasicMaterial({ color, transparent: true, opacity: 0.12 - lat * 0.08, depthWrite: false })));
+  }
+}
+
+// ------------------------------------------------------------------ effector sites
+const labels = [];
+function addLabel(text, x, y, z, always = false) {
+  const div = document.createElement("div"); div.className = "site"; div.textContent = text;
+  const o = new CSS2DObject(div); o.position.set(x, y, z); o.userData.always = always; scene.add(o); labels.push(o);
+}
+const OLIVE = 0x4f5636, OLIVE2 = 0x5d6541, TYRE = 0x1b1c1d, STEEL = 0x6f7478;
+const wheels = (xs, zs, r = 2.2) => xs.flatMap((x) => zs.map((z) => part(new THREE.CylinderGeometry(r, r, 1.6, 12), TYRE, x, r, z, 0, 0, Math.PI / 2)));
+const SITE_MODEL = {
+  // Launcher truck with a raised four-cell canister pack
+  missile: () => solid([
+    part(new THREE.BoxGeometry(11, 3, 34), OLIVE, 0, 4.5, 0),
+    part(new THREE.BoxGeometry(10, 7, 7), OLIVE2, 0, 8, 15),
+    part(new THREE.BoxGeometry(8.5, 2.2, 0.4), 0x2c3a44, 0, 9.5, 18.6),
+    ...wheels([-5.5, 5.5], [12, 2, -6, -13]),
+    part(new THREE.BoxGeometry(9, 8, 22), OLIVE2, 0, 13, -4, -0.55),
+    ...[-2.2, 2.2].flatMap((x) => [10.7, 15.3].map((y) => part(new THREE.CylinderGeometry(1.7, 1.7, 0.6, 12), 0x23262a, x, y + 3.2, 5.4, -0.55 + Math.PI / 2))),
+  ]),
+  // Twin 40-mm mount
+  gun: () => solid([
+    part(new THREE.CylinderGeometry(9, 10, 3, 18), OLIVE, 0, 1.5, 0),
+    part(new THREE.BoxGeometry(9, 6, 10), OLIVE2, 0, 6, 0),
+    part(new THREE.BoxGeometry(3, 4, 3), 0x3e4430, 0, 10, -2),
+    ...[-2.2, 2.2].map((x) => part(new THREE.CylinderGeometry(0.55, 0.7, 22, 10), STEEL, x, 12, 10, Math.PI / 2 - 0.75)),
+  ]),
+  // Laser weapon on a container
+  laser: () => solid([
+    part(new THREE.BoxGeometry(14, 9, 24), 0xa8986f, 0, 4.5, 0),
+    part(new THREE.BoxGeometry(14.4, 0.6, 24.4), 0x8b7d5b, 0, 9.2, 0),
+    part(new THREE.CylinderGeometry(4, 5, 4, 16), 0x6a6d70, 0, 11.5, 0),
+    part(new THREE.SphereGeometry(4.2, 18, 12), 0x878b8f, 0, 15, 0),
+    part(new THREE.CylinderGeometry(1.6, 1.6, 4, 14), 0x2b2f33, 0, 16, 3.2, Math.PI / 2 - 0.4),
+  ]),
+  // Jamming mast on a trailer
+  jammer: () => solid([
+    part(new THREE.BoxGeometry(8, 4, 14), OLIVE, 0, 3.5, 0),
+    ...wheels([-4, 4], [-3, 3], 1.6),
+    part(new THREE.CylinderGeometry(0.9, 1.4, 42, 8), STEEL, 0, 26, 0),
+    ...[0, 2.09, 4.19].map((a) => part(new THREE.BoxGeometry(5, 9, 0.8), 0x3b4236, Math.sin(a) * 2.2, 47, Math.cos(a) * 2.2, 0, a)),
+  ]),
+};
+const siteMat = new THREE.MeshStandardMaterial({ color: 0x2b3f50, metalness: 0.3, roughness: 0.6 });
+const SITE_SCALE = { missile: 0.36, gun: 0.45, laser: 0.5, jammer: 0.55 };   // models to life size
+const EARTH = 0x657245;
+const REVETMENT = {
+  // U-shaped berm open towards the base, so the launcher can drive in from behind
+  missile: () => solid([part(new THREE.BoxGeometry(3, 3.5, 22), EARTH, -7, 1.75, 2), part(new THREE.BoxGeometry(3, 3.5, 22), EARTH, 7, 1.75, 2),
+                        part(new THREE.BoxGeometry(17, 3.5, 3), EARTH, 0, 1.75, 12.5)]),
+  // circular earth wall around the gun
+  gun: () => solid([part(new THREE.TorusGeometry(7.5, 1.7, 8, 28), EARTH, 0, 0.6, 0, Math.PI / 2, 0, 0, 1, 1, 0.9)]),
+  // low sandbag wall
+  laser: () => solid([...[[0, 8, 16, 1.4], [0, -8, 16, 1.4], [8, 0, 1.4, 16], [-8, 0, 1.4, 16]].map(([x, z, w, d]) => part(new THREE.BoxGeometry(w, 1.6, d), 0x9a8a62, x, 0.8, z))]),
+  jammer: () => null,
+};
+for (const [name, list] of Object.entries(SITES)) {
+  list.forEach(([x, z], i) => {
+    const real = new THREE.Group(); const model = SITE_MODEL[name](); model.scale.setScalar(SITE_SCALE[name]); real.add(model);
+    const rev = REVETMENT[name](); if (rev) real.add(rev);
+    real.position.set(x, 0, z); real.lookAt(x * 2, 0, z * 2 + (z === 0 ? 1 : 0));
+    realOnly.add(real);
+    const g = new THREE.Group(); g.position.set(x, 0, z);                       // tactical block marker
+    const b = new THREE.Mesh(new THREE.BoxGeometry(22, 10, 22), siteMat); b.position.y = 5; g.add(b);
+    tacOnly.add(g);
+    addLabel(`${EFF_NAME[name]}-${i + 1}`, x, (EMIT_H[name] || 10) + 16, z);
+  });
+}
+addLabel("RADAR", RADAR_POS[0], 52, RADAR_POS[1]);
+addLabel("PROTECTED ASSET (COMMAND BUNKER)", 0, 26, 0, true);
+const siteVec = (eff, ch) => { const s = SITES[eff][ch] || SITES[eff][0]; return new THREE.Vector3(s[0], EMIT_H[eff] || 10, s[1]); };
+
+// ------------------------------------------------------------------ drone models (metres, nose towards +z)
+function deltaWing() {
+  const s = new THREE.Shape(); s.moveTo(0, 1.25); s.lineTo(1.25, -0.95); s.lineTo(-1.25, -0.95); s.lineTo(0, 1.25);
+  const g = new THREE.ExtrudeGeometry(s, { depth: 0.06, bevelEnabled: false }); g.rotateX(Math.PI / 2); g.translate(0, 0.03, 0);
+  return g;
+}
+const DRONE_GEO = {
+  // One-way attack drone: delta wing, slim fuselage, wing-tip fins (decoys copy the same airframe)
+  kamikaze: (col) => mergeGeometries([
+    part(new THREE.CylinderGeometry(0.2, 0.24, 3.4, 10), col, 0, 0.02, -0.1, Math.PI / 2),
+    part(new THREE.ConeGeometry(0.2, 0.55, 10), col, 0, 0.02, 1.88, Math.PI / 2),
+    part(deltaWing(), col, 0, 0, -0.3),
+    ...[-1.2, 1.2].map((x) => part(new THREE.BoxGeometry(0.05, 0.45, 0.5), col, x, 0.2, -1.15)),
+    part(new THREE.CylinderGeometry(0.12, 0.12, 0.25, 8), 0x1e1f20, 0, 0.02, -1.95, Math.PI / 2),
+  ]),
+  // Quadcopter: body, four arms, motor pods, landing skids
+  quad: (col) => mergeGeometries([
+    part(new THREE.BoxGeometry(0.42, 0.16, 0.5), col, 0, 0, 0),
+    part(new THREE.BoxGeometry(0.2, 0.12, 0.22), 0x1d1f21, 0, -0.12, 0.12),
+    ...[0.785, 2.356, 3.927, 5.498].flatMap((a) => [
+      part(new THREE.BoxGeometry(0.06, 0.05, 0.62), col, Math.sin(a) * 0.3, 0.02, Math.cos(a) * 0.3, 0, a),
+      part(new THREE.CylinderGeometry(0.06, 0.06, 0.1, 8), 0x1d1f21, Math.sin(a) * 0.6, 0.06, Math.cos(a) * 0.6),
+    ]),
+    ...[-0.16, 0.16].map((x) => part(new THREE.BoxGeometry(0.03, 0.03, 0.5), 0x1d1f21, x, -0.2, 0)),
+  ]),
+};
+const GEO = {
+  kamikaze: DRONE_GEO.kamikaze(0x3a3d41), decoy: DRONE_GEO.kamikaze(0x4a4b47), quad: DRONE_GEO.quad(0x2b2d30),
+};
+const propDiscKamikaze = new THREE.CircleGeometry(0.42, 20); propDiscKamikaze.translate(0, 0, 0);
+const rotorDiscs = mergeGeometries([0.785, 2.356, 3.927, 5.498].map((a) => {
+  const g = new THREE.CircleGeometry(0.28, 18); g.rotateX(-Math.PI / 2); g.translate(Math.sin(a) * 0.6, 0.12, Math.cos(a) * 0.6); return g;
+}));
+const propMat = new THREE.MeshBasicMaterial({ color: 0x111214, transparent: true, opacity: 0.28, side: THREE.DoubleSide, depthWrite: false });
+const MODEL_SCALE = 7;     // model metres to scene units at the closest view (drones are enlarged with distance)
+
+function markerTexture() {
+  const c = document.createElement("canvas"); c.width = c.height = 64; const g = c.getContext("2d");
+  g.strokeStyle = "white"; g.lineWidth = 7; g.beginPath(); g.moveTo(32, 8); g.lineTo(56, 32); g.lineTo(32, 56); g.lineTo(8, 32); g.closePath(); g.stroke();
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+}
+const MARKER_TEX = markerTexture();
+const geoProbeRing = new THREE.TorusGeometry(2.4, 0.12, 6, 32); geoProbeRing.rotateX(Math.PI / 2);
+const stalkMat = new THREE.LineBasicMaterial({ color: 0x2c4556, transparent: true, opacity: 0.35 });
+const TRAIL_N = 24, TRAIL_DT = 0.6;
+const bgCol = new THREE.Color(0x04070c), hazeCol = new THREE.Color(0xc8d2dc);
+for (const d of drones) {
+  d.group = new THREE.Group();
+  d.realMat = paintMat;
+  d.tacMat = new THREE.MeshStandardMaterial({ color: 0xff4d4d, emissive: 0xff4d4d, emissiveIntensity: 1.5, roughness: 0.5, transparent: true });
+  d.body = new THREE.Mesh(GEO[d.type] || GEO.kamikaze, paintMat);
+  d.body.castShadow = true;
+  d.prop = d.type === "quad" ? new THREE.Mesh(rotorDiscs, propMat) : new THREE.Mesh(propDiscKamikaze, propMat);
+  if (d.type !== "quad") d.prop.position.z = -2.1;
+  d.ring = new THREE.Mesh(geoProbeRing, new THREE.MeshBasicMaterial({ color: 0x3fd8ff }));
+  d.ring.visible = false;
+  d.group.add(d.body, d.prop, d.ring);
+  d.marker = new THREE.Sprite(new THREE.SpriteMaterial({ map: MARKER_TEX, sizeAttenuation: false, depthTest: false, transparent: true }));
+  d.marker.scale.setScalar(0.014); d.marker.renderOrder = 5;
+  const sg = new THREE.BufferGeometry(); sg.setAttribute("position", new THREE.Float32BufferAttribute(new Float32Array(6), 3));
+  d.stalk = new THREE.Line(sg, stalkMat);
+  const tg = new THREE.BufferGeometry();
+  tg.setAttribute("position", new THREE.Float32BufferAttribute(new Float32Array(TRAIL_N * 3), 3));
+  tg.setAttribute("color", new THREE.Float32BufferAttribute(new Float32Array(TRAIL_N * 3), 3));
+  d.trail = new THREE.Line(tg, new THREE.LineBasicMaterial({ vertexColors: true, transparent: true, opacity: 0.8 }));
+  d.trail.frustumCulled = false; d.stalk.frustumCulled = false;
+  scene.add(d.group, d.marker, d.stalk, d.trail);
+}
+
+// ------------------------------------------------------------------ effects (pooled)
+function glowTexture(inner, outer) {
+  const c = document.createElement("canvas"); c.width = c.height = 128;
+  const g = c.getContext("2d"); const grd = g.createRadialGradient(64, 64, 0, 64, 64, 64);
+  grd.addColorStop(0, inner); grd.addColorStop(0.35, outer); grd.addColorStop(1, "rgba(0,0,0,0)");
+  g.fillStyle = grd; g.fillRect(0, 0, 128, 128);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+}
+function puffTexture() {
+  // Soft, lumpy smoke puff
+  const c = document.createElement("canvas"); c.width = c.height = 128; const g = c.getContext("2d");
+  for (let k = 0; k < 14; k++) {
+    const x = 64 + (hash2(k, 1) - 0.5) * 50, y = 64 + (hash2(k, 2) - 0.5) * 50, r = 22 + hash2(k, 3) * 26;
+    const grd = g.createRadialGradient(x, y, 0, x, y, r);
+    grd.addColorStop(0, "rgba(255,255,255,0.45)"); grd.addColorStop(1, "rgba(255,255,255,0)");
+    g.fillStyle = grd; g.fillRect(0, 0, 128, 128);
+  }
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+}
+function ringTexture(color) {
+  const c = document.createElement("canvas"); c.width = c.height = 128; const g = c.getContext("2d");
+  g.strokeStyle = color; g.lineWidth = 6; g.beginPath(); g.arc(64, 64, 56, 0, Math.PI * 2); g.stroke();
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+}
+const TEX = {
+  boom: glowTexture("rgba(255,250,235,1)", "rgba(255,140,40,0.85)"),
+  fire: glowTexture("rgba(255,236,190,1)", "rgba(255,110,20,0.75)"),
+  smoke: glowTexture("rgba(200,215,230,0.6)", "rgba(90,110,130,0.25)"),
+  puff: puffTexture(),
+  flare: glowTexture("rgba(255,255,255,1)", "rgba(120,180,255,0.8)"),
+  exhaust: glowTexture("rgba(255,250,230,1)", "rgba(255,170,60,0.85)"),
+  muzzle: glowTexture("rgba(255,248,220,1)", "rgba(255,190,80,0.8)"),
+  ringC: ringTexture("rgba(63,216,255,1)"), ringR: ringTexture("rgba(255,77,77,1)"), ringG: ringTexture("rgba(159,180,200,1)"),
+};
+// Cumulus layer: clusters of soft puffs at 1.9-3.0 km, drifting with the wind.
+const clouds = new THREE.Group(); realOnly.add(clouds);
+for (let i = 0; i < 45; i++) {
+  const cx = (hash2(i, 11) - 0.5) * 42000, cz = (hash2(i, 12) - 0.5) * 42000, cy = 1900 + hash2(i, 13) * 1100;
+  const n = 3 + Math.floor(hash2(i, 14) * 3), w = 600 + hash2(i, 15) * 700;
+  for (let k = 0; k < n; k++) {
+    const m = new THREE.SpriteMaterial({ map: TEX.puff, transparent: true, depthWrite: false, fog: true, opacity: 0.9,
+      rotation: hash2(i, k + 30) * 6.28 });
+    const up = hash2(i, k + 40);
+    m.color.setScalar(0.78 + 0.22 * up);                      // grey undersides, bright tops
+    const sp = new THREE.Sprite(m);
+    sp.position.set(cx + (hash2(i, k + 50) - 0.5) * w, cy + up * 260, cz + (hash2(i, k + 60) - 0.5) * w * 0.6);
+    sp.scale.setScalar(650 + hash2(i, k + 70) * 750);
+    clouds.add(sp);
+  }
+}
+// A fixed set of point lights for missile exhaust and explosions (a fixed count avoids shader recompiles).
+const FLASH = Array.from({ length: 3 }, () => { const l = new THREE.PointLight(0xffa64d, 0, 0, 2); scene.add(l); return l; });
+let flashN = 0;
+function flashLight(pos, intensity, color = 0xffa64d) {
+  if (flashN >= FLASH.length) return;
+  const l = FLASH[flashN++]; l.position.copy(pos); l.intensity = intensity; l.color.setHex(color);
+}
+const debrisMat = new THREE.MeshStandardMaterial({ color: 0x2a2b2c, roughness: 0.8, metalness: 0.3 });
+const debrisGeo = new THREE.BoxGeometry(0.55, 0.12, 0.35);
+
+class Pool {
+  constructor(make) { this.make = make; this.items = []; this.n = 0; }
+  begin() { this.n = 0; }
+  get() { if (this.n >= this.items.length) { const o = this.make(); scene.add(o); this.items.push(o); } const o = this.items[this.n++]; o.visible = true; return o; }
+  end() { for (let i = this.n; i < this.items.length; i++) this.items[i].visible = false; }
+}
+const beamGeo = new THREE.CylinderGeometry(1, 1, 1, 10, 1, true); beamGeo.translate(0, 0.5, 0); beamGeo.rotateX(Math.PI / 2);
+const coneGeo = new THREE.ConeGeometry(1, 1, 28, 1, true); coneGeo.translate(0, -0.5, 0); coneGeo.rotateX(-Math.PI / 2);
+const additive = (color, opacity) => new THREE.MeshBasicMaterial({ color, transparent: true, opacity, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide });
+const beams = new Pool(() => new THREE.Mesh(beamGeo, additive(0xffffff, 0.9)));
+const cones = new Pool(() => new THREE.Mesh(coneGeo, additive(0x2ee6a6, 0.2)));
+const sprites = new Pool(() => new THREE.Sprite(new THREE.SpriteMaterial({ map: TEX.boom, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false })));
+const puffs = new Pool(() => new THREE.Sprite(new THREE.SpriteMaterial({ map: TEX.puff, transparent: true, depthWrite: false, fog: true })));
+const MISSILE_GEO = mergeGeometries([
+  part(new THREE.CylinderGeometry(0.11, 0.11, 2.8, 12), 0xe9ebe6, 0, 0, 0, Math.PI / 2),
+  part(new THREE.ConeGeometry(0.11, 0.45, 12), 0xd6d8d2, 0, 0, 1.62, Math.PI / 2),
+  ...[0, 1.571, 3.142, 4.712].flatMap((a) => [
+    part(new THREE.BoxGeometry(0.02, 0.32, 0.4), 0x55595c, Math.sin(a) * 0.2, Math.cos(a) * 0.2, -1.15, 0, 0, a),
+    part(new THREE.BoxGeometry(0.02, 0.18, 0.25), 0x55595c, Math.sin(a) * 0.15, Math.cos(a) * 0.15, 0.6, 0, 0, a),
+  ]),
+]);
+const missiles = new Pool(() => new THREE.Mesh(MISSILE_GEO, paintMat));
+const debris = new Pool(() => new THREE.Mesh(debrisGeo, debrisMat));
+const lines = new Pool(() => {
+  const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(new Float32Array(32 * 3), 3));
+  const l = new THREE.Line(g, new THREE.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.8, blending: THREE.AdditiveBlending, depthWrite: false }));
+  l.frustumCulled = false; return l;
+});
+const _a = new THREE.Vector3(), _b = new THREE.Vector3(), _c = new THREE.Vector3(), _d = new THREE.Vector3();
+function placeBeam(mesh, A, B, radius) {
+  const dist = A.distanceTo(B); mesh.position.copy(A); mesh.lookAt(B); mesh.scale.set(radius, radius, Math.max(dist, 0.01));
+}
+function setLine(line, pts, color, opacity) {
+  const arr = line.geometry.attributes.position.array; const n = Math.min(pts.length, 32);
+  for (let i = 0; i < 32; i++) { const p = pts[Math.min(i, n - 1)]; arr[i * 3] = p.x; arr[i * 3 + 1] = p.y; arr[i * 3 + 2] = p.z; }
+  line.geometry.attributes.position.needsUpdate = true; line.geometry.setDrawRange(0, n);
+  line.material.color.setHex(color); line.material.opacity = opacity;
+}
+function bezier(L, C, I, u, out) {
+  const a = (1 - u) * (1 - u), b = 2 * (1 - u) * u, c = u * u;
+  return out.set(a * L.x + b * C.x + c * I.x, a * L.y + b * C.y + c * I.y, a * L.z + b * C.z + c * I.z);
+}
+function smoke(pos, size, opacity, shade = 1) {
+  const s = puffs.get(); s.position.copy(pos); s.scale.setScalar(size);
+  s.material.opacity = opacity; s.material.color.setScalar(shade); s.material.rotation = (pos.x * 0.37 + pos.z * 0.11) % 6.28;
+}
+
+// ------------------------------------------------------------------ HUD
+const $ = (id) => document.getElementById(id);
+$("scen").textContent = `${M.policy.toUpperCase()} · ${M.swarm} drones · ${Math.round(M.decoyFraction * 100)}% decoys`;
+const SI_MAX = Math.max(3, M.thetaCollapse * 2);
+$("sibar").style.setProperty("--s", `${(M.thetaStress / SI_MAX) * 100}%`);
+$("sibar").style.setProperty("--c", `${(M.thetaCollapse / SI_MAX) * 100}%`);
+$("siticks").innerHTML = [0, M.thetaStress, M.thetaCollapse, SI_MAX]
+  .map((v, i) => `<span style="left:${(v / SI_MAX) * 100}%;${i === 0 ? "transform:none" : i === 3 ? "transform:translateX(-100%)" : ""}">${v.toFixed(1)}</span>`).join("");
+const MODE_STYLE = { NORMAL: ["#06281f", "#2ee6a6"], STRESS: ["#2e2006", "#ffb020"], COLLAPSE: ["#2e0909", "#ff4d4d"] };
+const missileMag = P.ranges.missile.magazine;
+const missileEvents = P.events.filter((e) => e[2] === "missile").map((e) => e[0]).sort((a, b) => a - b);
+const probeDone = P.events.filter((e) => e[5] === "probe").map((e) => e[1]).sort((a, b) => a - b);
+const countLE = (arr, t) => bsearch(arr, t) + 1;
+
+let simT = 0, playing = true, speed = 4, colourMode = "belief", camMode = "overview", camTween = null, lastLogKey = "";
+let visual = "real";
+const scrub = $("scrub"); scrub.max = T_END.toFixed(1);
+[1, 2, 4, 8, 16].forEach((s) => {
+  const b = document.createElement("button"); b.textContent = `${s}×`; if (s === speed) b.classList.add("on");
+  b.onclick = () => { speed = s; [...$("speeds").children].forEach((c) => c.classList.toggle("on", c === b)); };
+  $("speeds").appendChild(b);
+});
+$("play").onclick = () => { playing = !playing; if (playing && simT >= T_END) simT = 0; $("play").textContent = playing ? "❚❚" : "▶"; };
+scrub.oninput = () => { simT = parseFloat(scrub.value); };
+const toggle = (id, fn) => { const b = $(id); b.onclick = () => { b.classList.toggle("on"); fn(b.classList.contains("on")); }; };
+toggle("t-shell", (on) => { shells.visible = on; });
+let trailsOn = true; toggle("t-trail", (on) => { trailsOn = on; });
+let labelsOn = true; toggle("t-label", (on) => { labelsOn = on; });
+function updateLabels() {
+  const near = camera.position.distanceTo(controls.target) < 3200 && controls.target.length() < 1500;
+  for (const l of labels) l.visible = labelsOn && (near || l.userData.always);
+}
+$("c-belief").onclick = () => { colourMode = "belief"; $("c-belief").classList.add("on"); $("c-truth").classList.remove("on"); $("lg-belief").style.display = ""; $("lg-truth").style.display = "none"; };
+$("c-truth").onclick = () => { colourMode = "truth"; $("c-truth").classList.add("on"); $("c-belief").classList.remove("on"); $("lg-truth").style.display = ""; $("lg-belief").style.display = "none"; };
+
+function applyVisual(mode) {
+  visual = mode;
+  const real = mode === "real";
+  VEX = real && trueScale ? 1 : 3;
+  $("v-scale").classList.toggle("on", trueScale); $("v-scale").style.display = real ? "" : "none";
+  $("v-real").classList.toggle("on", real); $("v-tac").classList.toggle("on", !real);
+  realOnly.visible = real; tacOnly.visible = !real;
+  terrainReal.visible = real; terrainTac.visible = !real; terrainWire.visible = !real;
+  sky.visible = real; darkSky.visible = !real;
+  scene.environment = real ? envMap : null;
+  scene.background = real ? null : bgCol;
+  scene.fog = real ? new THREE.FogExp2(0xa9bccd, 0.000019) : new THREE.FogExp2(0x04070c, 0.00006);
+  renderer.toneMappingExposure = real ? 0.5 : 1.05;
+  hemi.intensity = real ? 0.55 : 0.55; sun.intensity = real ? 2.6 : 1.4;
+  sun.color.setHex(real ? 0xffe4c4 : 0xdfeeff); hemi.color.setHex(real ? 0xbcd3ec : 0x8fb3ff); hemi.groundColor.setHex(real ? 0x4a4030 : 0x0a0f14);
+  bloom.strength = real ? 0.22 : 0.55; bloom.threshold = real ? 0.85 : 0.3;
+  for (const d of drones) { d.body.material = real ? d.realMat : d.tacMat; d.body.castShadow = real; }
+  // Engagement shells read as clutter in the realistic view; they stay one click away.
+  shells.visible = !real && $("t-shell").classList.contains("on");
+}
+$("v-scale").onclick = () => { trueScale = !trueScale; applyVisual(visual); };
+$("v-real").onclick = () => { if (visual !== "real") { $("t-shell").classList.remove("on"); applyVisual("real"); } };
+$("v-tac").onclick = () => { if (visual !== "tac") { $("t-shell").classList.add("on"); applyVisual("tac"); } };
+
+// Point the preset cameras from behind the base towards the incoming attack.
+const attackDir = new THREE.Vector3();
+for (const d of drones) if (d.T.length) attackDir.add(new THREE.Vector3(d.X[0], 0, d.Y[0]));
+if (attackDir.lengthSq() < 1) attackDir.set(0, 0, -1);
+attackDir.normalize();
+const side = new THREE.Vector3(-attackDir.z, 0, attackDir.x);
+const at = (back, sideOff, up) => attackDir.clone().multiplyScalar(-back).add(side.clone().multiplyScalar(sideOff)).setY(up);
+const CAMS = {
+  overview: [at(6200, 2600, 3900), attackDir.clone().multiplyScalar(1800).setY(150)],
+  low: [at(700, 260, 70), attackDir.clone().multiplyScalar(2600).setY(520)],
+  top: [new THREE.Vector3(0, 15500, 10), new THREE.Vector3(0, 0, 0)],
+  base: [new THREE.Vector3(-760, 330, 980), new THREE.Vector3(60, 0, -120)],
+  follow: null,
+  chase: null,
+};
+camera.position.copy(CAMS.overview[0]);
+controls.target.copy(CAMS.overview[1]);
+Object.keys(CAMS).forEach((k) => {
+  const b = document.createElement("button"); b.textContent = k[0].toUpperCase() + k.slice(1); if (k === camMode) b.classList.add("on");
+  b.onclick = () => { camMode = k; [...$("cams").children].forEach((c) => c.classList.toggle("on", c === b));
+    if (CAMS[k]) camTween = { pos: CAMS[k][0].clone(), tgt: CAMS[k][1].clone() }; };
+  $("cams").appendChild(b);
+});
+controls.addEventListener("start", () => { camTween = null; });
+
+function updateHUD(t) {
+  let inbound = 0, tracked = 0, kr = 0, kd = 0, lr = 0, ld = 0;
+  for (const d of drones) {
+    if (alive(d, t)) { inbound++; if (d.track != null && t >= d.track) tracked++; }
+    else if (d.end != null && t >= d.end) {
+      if (d.state === "killed") d.decoy ? kd++ : kr++;
+      else if (d.state === "leaked") d.decoy ? ld++ : lr++;
+    }
+  }
+  $("s-in").textContent = inbound; $("s-tr").textContent = tracked; $("s-kr").textContent = kr; $("s-kd").textContent = kd;
+  $("s-lr").textContent = lr; $("s-ld").textContent = ld; $("s-pr").textContent = countLE(probeDone, t);
+  $("s-ms").textContent = `${Math.max(missileMag - countLE(missileEvents, t), 0)} / ${missileMag}`;
+  $("clock").textContent = `T+ ${t.toFixed(1).padStart(5, "0")} s`;
+  $("tlabel").textContent = `${t.toFixed(0)} / ${T_END.toFixed(0)} s`;
+  const i = bsearch(P.si, t, (s) => s[0]); const [, si, mode] = i < 0 ? [0, 0, "NORMAL"] : P.si[i];
+  $("si").textContent = si.toFixed(2);
+  $("sifill").style.width = `${clamp(si / SI_MAX, 0, 1) * 100}%`;
+  const ms = MODE_STYLE[mode]; const badge = $("mode"); badge.textContent = mode; badge.style.background = ms[0]; badge.style.color = ms[1];
+  $("si").style.color = ms[1];
+  const k = bsearch(logEntries, t, (e) => e.t);
+  const key = `${k}`;
+  if (key !== lastLogKey) {
+    lastLogKey = key;
+    const rows = [];
+    for (let j = k; j >= 0 && rows.length < 9; j--) { const e = logEntries[j]; rows.push(`<div class="ev ${e.cls}"><b>${e.t.toFixed(1).padStart(5, "0")}</b>${e.text}</div>`); }
+    $("logrows").innerHTML = rows.join("");
+  }
+}
+
+// ------------------------------------------------------------------ per-frame scene update
+const tmpCol = new THREE.Color();
+function droneColor(d, t, out) {
+  if (colourMode === "truth") return out.copy(d.decoy ? COL.decoy : COL.real);
+  const p = beliefAt(d, t);
+  if (p == null) return out.copy(COL.unknown);
+  return out.copy(p < 0.35 ? COL.real : p <= 0.65 ? COL.unsure : COL.decoy);
+}
+const MISSILE_LINGER = 4.0, BOOM_LINGER = 9.0;
+function updateScene(t, wall) {
+  const real = visual === "real";
+  sweepPivot.rotation.y = -wall * 1.4;
+  radarHead.rotation.y = -wall * 1.4;
+  const camPos = camera.position;
+  for (const d of drones) {
+    const on = alive(d, t);
+    d.group.visible = on; d.marker.visible = on && real; d.stalk.visible = on && !real; d.trail.visible = on && trailsOn;
+    if (!on) continue;
+    const p = pos3(d, t, _a);
+    d.group.position.copy(p);
+    const nxt = pos3(d, t + 0.8, _b);
+    if (nxt && nxt.distanceToSquared(p) > 1) {
+      d.group.lookAt(nxt);
+      // Bank into turns: roll in proportion to the change of heading over the next 1.6 s.
+      const n2 = pos3(d, t + 1.6, _c);
+      if (n2) {
+        let dh = Math.atan2(n2.x - nxt.x, n2.z - nxt.z) - Math.atan2(nxt.x - p.x, nxt.z - p.z);
+        dh = Math.atan2(Math.sin(dh), Math.cos(dh));
+        d.group.rotateZ(clamp(-dh * 2.5, -0.6, 0.6) * (d.type === "quad" ? 0.4 : 1));
+      }
+    } else d.group.lookAt(0, p.y, 0);
+    const dist = camPos.distanceTo(p);
+    // Life-size up close; enlarged with distance so drones stay visible in the overview.
+    d.group.scale.setScalar(real ? (trueScale ? 1 : clamp(dist / 160, MODEL_SCALE * 0.35, 60)) : clamp(dist / 1100, 1, 5) * 3.8);
+    if (d.type === "quad") d.prop.rotation.y = wall * 60; else d.prop.rotation.z = wall * 60;
+    const c = droneColor(d, t, tmpCol);
+    const tracked = d.track != null && t >= d.track;
+    if (real) {
+      d.marker.position.set(p.x, p.y + d.group.scale.x * 1.4 + 6, p.z);
+      d.marker.material.color.copy(c);
+      d.marker.material.opacity = tracked || colourMode === "truth" ? 0.95 : 0.4;
+    } else {
+      d.tacMat.color.copy(c); d.tacMat.emissive.copy(c);
+      d.tacMat.emissiveIntensity = tracked || colourMode === "truth" ? 0.9 : 0.35;
+      d.tacMat.opacity = tracked || colourMode === "truth" ? 1 : 0.6;
+      const sa = d.stalk.geometry.attributes.position.array;
+      sa[0] = p.x; sa[1] = terrainH(p.x, p.z) + 2; sa[2] = p.z; sa[3] = p.x; sa[4] = p.y; sa[5] = p.z;
+      d.stalk.geometry.attributes.position.needsUpdate = true;
+    }
+    d.ring.visible = !real && probedAt(d, t);
+    if (trailsOn) {
+      const ta = d.trail.geometry.attributes.position.array, ca = d.trail.geometry.attributes.color.array;
+      const base = real ? hazeCol : c, fade = real ? 0.0 : 0.8;
+      for (let k = 0; k < TRAIL_N; k++) {
+        const tk = Math.max(t - k * TRAIL_DT, d.spawn);
+        const q = pos3(d, tk, _c);
+        ta[k * 3] = q.x; ta[k * 3 + 1] = q.y; ta[k * 3 + 2] = q.z;
+        const f = 1 - k / TRAIL_N;
+        if (real) { const w = 0.55 + 0.45 * (1 - f); ca[k * 3] = lerp(1, base.r, w); ca[k * 3 + 1] = lerp(1, base.g, w); ca[k * 3 + 2] = lerp(1, base.b, w); }
+        else { ca[k * 3] = lerp(bgCol.r, c.r, f * fade); ca[k * 3 + 1] = lerp(bgCol.g, c.g, f * fade); ca[k * 3 + 2] = lerp(bgCol.b, c.b, f * fade); }
+      }
+      d.trail.material.opacity = real ? 0.35 : 0.8;
+      d.trail.geometry.attributes.position.needsUpdate = true; d.trail.geometry.attributes.color.needsUpdate = true;
+    }
+  }
+
+  beams.begin(); cones.begin(); sprites.begin(); missiles.begin(); lines.begin(); puffs.begin(); debris.begin();
+  flashN = 0;
+  for (const e of P.events) {
+    const [t0, t1, eff, ch, id, action, outcome] = e;
+    if (t < t0 || t > t1 + (eff === "missile" ? MISSILE_LINGER : eff === "gun" && real ? 4.2 : 1.0)) continue;
+    const d = byId.get(id); if (!d) continue;
+    const L = siteVec(eff, ch);
+    const active = t <= t1;
+    if (action === "probe") {
+      if (active && alive(d, t)) {
+        const T = pos3(d, t, _a);
+        const c = cones.get(); placeBeam(c, L, T, 0.018 * L.distanceTo(T));
+        c.material.color.setHex(EFF_COLOR.probe); c.material.opacity = real ? 0.012 + 0.006 * Math.sin(wall * 18) : 0.08 + 0.05 * Math.sin(wall * 18);
+        for (let k = 0; k < (real ? 0 : 3); k++) {
+          const s = (wall * 1.6 + k / 3) % 1; const sp = sprites.get();
+          sp.material.map = TEX.ringC; sp.position.lerpVectors(L, T, s); sp.scale.setScalar(20 + 0.05 * L.distanceTo(T) * s);
+          sp.material.opacity = (real ? 0.35 : 0.9) * (1 - s);
+        }
+      } else if (!active) {
+        const T = pos3(d, Math.min(t, d.end ?? t), _a); const f = (t - t1) / 1.0; const sp = sprites.get();
+        sp.material.map = outcome ? TEX.ringR : TEX.ringG; sp.position.copy(T); sp.scale.setScalar(real ? 15 + 60 * f : 30 + 140 * f);
+        sp.material.opacity = (real ? 0.6 : 1) * (1 - f);
+      }
+    } else if (eff === "missile") {
+      const I = pos3(d, t1, _b);
+      if (!I) continue;
+      const dist = L.distanceTo(I);
+      const C = _c.copy(L).add(I).multiplyScalar(0.5); C.y += 0.28 * dist + 150;
+      const u = clamp((t - t0) / (t1 - t0), 0, 1);
+      if (active) {
+        const m = missiles.get(); const pos = bezier(L, C, I, u, new THREE.Vector3());
+        const ahead = bezier(L, C, I, Math.min(u + 0.02, 1), new THREE.Vector3());
+        m.position.copy(pos); if (ahead.distanceToSquared(pos) > 0.01) m.lookAt(ahead);
+        const ms = real ? (trueScale ? 1 : clamp(camPos.distanceTo(pos) / 160, 4, 45)) : clamp(camPos.distanceTo(pos) / 1000, 1, 7) * 6;
+        m.scale.setScalar(ms);
+        const fl = sprites.get(); fl.material.map = real ? TEX.exhaust : TEX.flare;
+        fl.position.copy(pos).addScaledVector(_d.copy(pos).sub(ahead).normalize(), ms * 1.7);
+        fl.scale.setScalar((real ? Math.max(ms * 2.2, 9) : ms * 6.5) * (0.85 + 0.15 * Math.sin(wall * 50))); fl.material.opacity = 0.95;
+        if (real) flashLight(fl.position, 7000 * (0.85 + 0.15 * Math.sin(wall * 37)), 0xffb35c);
+      }
+      if (real) {
+        // Smoke trail: puffs laid along the flown path, older ones bigger and fainter.
+        const flown = active ? u : 1, age = active ? 0 : t - t1;
+        const N = clamp(Math.round(flown * (dist + 0.3 * dist) / 22), 2, 140);   // a puff every ~22 m
+        for (let k = 0; k < N; k++) {
+          const uk = flown * (1 - k / N); if (uk <= 0.01) break;
+          const tk = t0 + uk * (t1 - t0), a = (t - tk);
+          const pos = bezier(L, C, I, uk, _d); pos.y += a * 2.5;
+          const fade = clamp(1 - (age + a * 0.35) / (MISSILE_LINGER + 2), 0, 1);
+          smoke(pos, 14 + a * 7, 0.32 * fade, 0.97);
+        }
+      } else if (active) {
+        const pts = []; const u0 = Math.max(0, u - 0.35);
+        for (let k = 0; k < 32; k++) pts.push(bezier(L, C, I, lerp(u0, u, k / 31), new THREE.Vector3()));
+        setLine(lines.get(), pts, 0x7fa8d8, 0.55);
+      } else if (t <= t1 + 1.0) {
+        const f = (t - t1) / 1.0; const pts = [];
+        for (let k = 0; k < 32; k++) pts.push(bezier(L, C, I, lerp(0.55, 1, k / 31), new THREE.Vector3()));
+        setLine(lines.get(), pts, 0x5f7890, 0.4 * (1 - f));
+      }
+    } else if (eff === "gun" && real) {
+      // 40-mm proximity-fused airbursts: a flash, then a dark puff that drifts and fades.
+      const n = Math.floor((Math.min(t, t1) - t0) / 0.35) + 1;
+      for (let k = 0; k < n; k++) {
+        const tb = t0 + k * 0.35 + 0.6;                       // shell time of flight
+        if (t < tb || t > tb + 3.5) continue;
+        const T = pos3(d, d.end != null ? Math.min(tb, d.end) : tb, _a); if (!T) continue;
+        const j = (q) => (hash2(id * 13 + k, q + ch * 7) - 0.5) * 28;
+        const age = t - tb, pos = _c.set(T.x + j(1), T.y + j(2) * 0.6 + age * 1.5, T.z + j(3));
+        if (age < 0.12) { const fs = sprites.get(); fs.material.map = TEX.muzzle; fs.position.copy(pos); fs.scale.setScalar(10); fs.material.opacity = 1; }
+        smoke(pos, 4 + age * 5, 0.8 * (1 - age / 3.5), 0.14);
+      }
+      if (active && alive(d, t)) {
+        const T = pos3(d, t, _a);
+        for (let k = 0; k < 6; k++) {
+          const s = (wall * 2.2 + k / 6) % 1;
+          const A = new THREE.Vector3().lerpVectors(L, T, s), B = new THREE.Vector3().lerpVectors(L, T, Math.min(1, s + 0.02));
+          setLine(lines.get(), [A, B], 0xffb347, 0.9);
+        }
+        const mf = sprites.get(); mf.material.map = TEX.muzzle; mf.position.copy(L).y += 2;
+        mf.scale.setScalar(12 + 8 * Math.abs(Math.sin(wall * 47))); mf.material.opacity = 0.9;
+        flashLight(mf.position, 900 * Math.abs(Math.sin(wall * 47)), 0xffc070);
+      }
+    } else if (active && alive(d, t)) {
+      const T = pos3(d, t, _a);
+      if (eff === "laser") {
+        const b = beams.get(); placeBeam(b, L, T, real ? 0.08 : 2.4); b.material.color.setHex(real ? 0xf2e6ff : 0xe2b8ff);
+        b.material.opacity = real ? 0.1 + 0.04 * Math.sin(wall * 40) : 0.75 + 0.2 * Math.sin(wall * 40);
+        const g = sprites.get(); g.material.map = real ? TEX.fire : TEX.flare; g.position.copy(T); g.scale.setScalar(real ? 7 + 2 * Math.sin(wall * 30) : 60); g.material.opacity = 0.95;
+        if (real) flashLight(T, 1500, 0xffd0a0);
+      } else if (eff === "gun") {
+        for (let k = 0; k < (real ? 6 : 4); k++) {
+          const s = (wall * 2.2 + k / (real ? 6 : 4)) % 1;
+          const A = new THREE.Vector3().lerpVectors(L, T, s), B = new THREE.Vector3().lerpVectors(L, T, Math.min(1, s + (real ? 0.025 : 0.05)));
+          setLine(lines.get(), [A, B], real ? 0xffb347 : EFF_COLOR.gun, 0.95);
+        }
+        if (real) {
+          const mf = sprites.get(); mf.material.map = TEX.muzzle; mf.position.copy(L).y += 2;
+          mf.scale.setScalar(18 + 10 * Math.abs(Math.sin(wall * 47))); mf.material.opacity = 0.9;
+        }
+      } else if (eff === "jammer") {
+        const c = cones.get(); placeBeam(c, L, T, 0.03 * L.distanceTo(T));
+        c.material.color.setHex(EFF_COLOR.jammer); c.material.opacity = real ? 0.01 + 0.005 * Math.sin(wall * 14) : 0.06 + 0.04 * Math.sin(wall * 14);
+      }
+    }
+  }
+  for (const d of drones) {
+    if (d.end == null || t < d.end || t > d.end + (real ? BOOM_LINGER : 1.6)) continue;
+    const p = pos3(d, d.end, _a);
+    if (!real) {
+      const f = (t - d.end) / 1.6;
+      if (d.state === "killed") {
+        const s = sprites.get(); s.material.map = TEX.boom; s.position.copy(p); s.scale.setScalar(40 + 220 * Math.sqrt(f)); s.material.opacity = 1 - f;
+        const sm = sprites.get(); sm.material.map = TEX.smoke; sm.position.copy(p).y += 40 * f; sm.scale.setScalar(60 + 160 * f); sm.material.opacity = 0.5 * (1 - f);
+      } else if (d.state === "leaked") {
+        const s = sprites.get(); s.material.map = d.decoy ? TEX.ringG : TEX.ringR; s.position.set(p.x, 20, p.z);
+        s.scale.setScalar((d.decoy ? 60 : 120) + (d.decoy ? 120 : 520) * f); s.material.opacity = 1 - f;
+        if (!d.decoy) { const b = sprites.get(); b.material.map = TEX.boom; b.position.set(p.x, 30, p.z); b.scale.setScalar(80 + 260 * f); b.material.opacity = 1 - f; }
+      }
+      continue;
+    }
+    const age = t - d.end, f = age / BOOM_LINGER;
+    if (d.state === "killed") {
+      // Flash and fireball, then a dark smoke cloud that drifts up and spreads.
+      if (age < 0.7) {
+        const s = sprites.get(); s.material.map = TEX.fire; s.position.copy(p); s.scale.setScalar(30 + 120 * Math.sqrt(age / 0.7)); s.material.opacity = 1 - age / 0.7;
+        flashLight(p, 1.6e5 * (1 - age / 0.7), 0xffa040);
+      }
+      // Debris: pieces thrown out, falling under gravity until they reach the ground.
+      const ground = terrainH(p.x, p.z), sc = Math.max(d.group.scale.x, 1);
+      for (let k = 0; k < 9; k++) {
+        const vx = (hash2(d.id, k + 100) - 0.5) * 34, vz = (hash2(k + 100, d.id) - 0.5) * 34, vy = 4 + hash2(d.id + k, 7) * 16;
+        const y = Math.max(p.y + vy * age - 4.9 * age * age, ground + 0.2), m = debris.get();
+        m.position.set(p.x + vx * Math.min(age, 6), y, p.z + vz * Math.min(age, 6));
+        m.rotation.set(age * (3 + k), age * (2 + k * 0.5), 0); m.scale.setScalar(sc * (k === 0 ? 3 : 1));
+        if (k === 0 && y > ground + 1) {           // the burning main wreck leaves a smoke trail
+          const fs = sprites.get(); fs.material.map = TEX.fire; fs.position.copy(m.position); fs.scale.setScalar(6 * sc); fs.material.opacity = 0.9;
+          for (let j = 1; j <= 8; j++) {
+            const a = age - j * 0.3; if (a < 0) break;
+            const yy = Math.max(p.y + vy * a - 4.9 * a * a, ground);
+            smoke(_c.set(p.x + vx * Math.min(a, 6), yy, p.z + vz * Math.min(a, 6)), (5 + (age - a) * 6) * sc ** 0.5, 0.5 * (1 - j / 9), 0.22);
+          }
+        }
+      }
+      for (let k = 0; k < 4; k++) {
+        const pos = _d.copy(p); pos.x += (hash2(d.id, k) - 0.5) * 30; pos.z += (hash2(k, d.id) - 0.5) * 30; pos.y += age * (6 + 4 * k);
+        smoke(pos, 30 + age * 22 + k * 6, 0.65 * (1 - f) * clamp(age / 0.3, 0, 1), 0.25 + 0.1 * k);
+      }
+    } else if (d.state === "leaked") {
+      const g = terrainH(p.x, p.z);
+      if (!d.decoy) {
+        if (age < 1.2) {
+          const s = sprites.get(); s.material.map = TEX.fire; s.position.set(p.x, g + 25, p.z); s.scale.setScalar(80 + 200 * Math.sqrt(age / 1.2)); s.material.opacity = 1 - age / 1.2;
+          flashLight(s.position, 4e5 * (1 - age / 1.2), 0xff9a3c);
+        }
+        for (let k = 0; k < 6; k++) {
+          const pos = _d.set(p.x + (hash2(d.id, k) - 0.5) * 60, g + 20 + age * (10 + 5 * k), p.z + (hash2(k, d.id) - 0.5) * 60);
+          smoke(pos, 50 + age * 30 + k * 8, 0.7 * (1 - f) * clamp(age / 0.4, 0, 1), 0.18 + 0.06 * k);
+        }
+      } else {
+        // A decoy just crashes: a small puff of dust.
+        smoke(_d.set(p.x, g + 6 + age * 3, p.z), 20 + age * 16, 0.45 * (1 - f), 0.72);
+      }
+    }
+  }
+  beams.end(); cones.end(); sprites.end(); missiles.end(); lines.end(); puffs.end(); debris.end();
+  for (let i = flashN; i < FLASH.length; i++) FLASH[i].intensity = 0;
+}
+
+let chased = null;
+const _f = new THREE.Vector3(), _up = new THREE.Vector3(0, 1, 0), _s = new THREE.Vector3();
+function updateCamera(t, dt) {
+  if (camMode === "chase") {
+    // Ride just behind the tracked drone closest to the base; move on when it is gone.
+    if (!chased || !alive(chased, t)) {
+      chased = null; let best = Infinity;
+      for (const d of drones) {
+        if (!alive(d, t) || d.track == null || t < d.track) continue;
+        const g = groundAt(d, t), r = Math.hypot(g[0], g[1]) + (d.type === "quad" ? 2500 : 0);   // prefer the larger airframes
+        if (r < best) { best = r; chased = d; }
+      }
+    }
+    if (chased) {
+      const p = pos3(chased, t, _a), q = pos3(chased, t + 0.5, _b);
+      _f.copy(q).sub(p); if (_f.lengthSq() < 1e-6) _f.set(-p.x, 0, -p.z); _f.normalize();
+      _s.crossVectors(_f, _up).normalize();
+      // Offsets follow the airframe length at the close-range scale (not the distance-enlarged one).
+      const k = (visual === "real" && trueScale ? 1 : MODEL_SCALE * 0.35) * (chased.type === "quad" ? 1.3 : 3.9) / 3.9 * 1.15;
+      const want = _c.copy(p).addScaledVector(_f, -9 * k).addScaledVector(_up, 3 * k).addScaledVector(_s, 2.5 * k);
+      camera.position.lerp(want, 1 - Math.exp(-dt * 4));
+      controls.target.lerp(_d.copy(p).addScaledVector(_f, 6 * k), 1 - Math.exp(-dt * 6));
+    }
+    return;
+  }
+  if (camMode === "follow") {
+    const c = new THREE.Vector3(); let n = 0;
+    for (const d of drones) if (alive(d, t)) { c.add(pos3(d, t, _a)); n++; }
+    if (n) {
+      c.divideScalar(n);
+      const dir = new THREE.Vector3(c.x, 0, c.z).normalize();
+      const want = c.clone().add(dir.multiplyScalar(1600)); want.y = c.y + 700;
+      camera.position.lerp(want, 1 - Math.exp(-dt * 2));
+      controls.target.lerp(c.clone().multiplyScalar(0.55), 1 - Math.exp(-dt * 2));
+    }
+  } else if (camTween) {
+    const k = 1 - Math.exp(-dt * 3);
+    camera.position.lerp(camTween.pos, k); controls.target.lerp(camTween.tgt, k);
+    if (camera.position.distanceTo(camTween.pos) < 5) camTween = null;
+  }
+}
+
+function resize() {
+  const w = host.clientWidth || window.innerWidth, h = host.clientHeight || window.innerHeight;
+  renderer.setSize(w, h); composer.setSize(w, h); labelRenderer.setSize(w, h);
+  bloom.resolution.set(w / 2, h / 2);
+  camera.aspect = w / h; camera.updateProjectionMatrix();
+}
+window.addEventListener("resize", resize);
+resize();
+$("t-shell").classList.remove("on");
+applyVisual("real");
+document.getElementById("loading").remove();
+
+const clock = new THREE.Clock();
+let wall = 0;
+// Adaptive resolution: keep the view smooth on slower machines by trading pixels for frame rate.
+let perfFrames = 0, perfTime = 0;
+function adaptResolution(rawDt) {
+  if (document.hidden) return;
+  perfFrames++; perfTime += rawDt;
+  if (perfFrames < 45) return;
+  const fps = perfFrames / perfTime; perfFrames = 0; perfTime = 0;
+  const next = fps < 40 ? Math.max(0.6, pixelRatio - 0.15) : fps > 57 ? Math.min(PR_MAX, pixelRatio + 0.1) : pixelRatio;
+  if (Math.abs(next - pixelRatio) > 1e-3) { pixelRatio = next; renderer.setPixelRatio(pixelRatio); composer.setPixelRatio(pixelRatio); resize(); }
+}
+function tick() {
+  const rawDt = clock.getDelta(), dt = Math.min(rawDt, 0.1); wall += dt;
+  adaptResolution(Math.min(rawDt, 0.5));
+  if (playing) { simT += dt * speed; if (simT >= T_END) { simT = T_END; playing = false; $("play").textContent = "▶"; } scrub.value = simT.toFixed(1); }
+  updateScene(simT, wall);
+  if (visual === "real") { clouds.position.x = wall * 6; waterNormals.offset.set(wall * 0.012, wall * 0.007); }
+  updateHUD(simT);
+  updateCamera(simT, dt);
+  controls.update();
+  updateLabels();
+  composer.render();
+  labelRenderer.render(scene, camera);
+  requestAnimationFrame(tick);
+}
+tick();
+</script>
+</body>
+</html>

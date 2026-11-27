@@ -1,0 +1,76 @@
+[1/3] packages: 9600 runs
+policy                        cost_aware    sap   sap2   sap3
+package      behaviour param                                 
+akash_l70_d4 passive   160         16.29   3.70   2.96   3.12
+                       220         27.74  17.29  16.30  16.18
+             scripted  160         16.29   6.90   5.56   1.18
+                       220         27.74  21.83  20.10   8.85
+conservative passive   100          5.89   2.94   1.90   1.90
+                       140         17.86  12.20  11.20  11.20
+             scripted  100          5.89   4.70   3.72   1.36
+                       140         17.86  15.40  13.92   7.02
+heavy        passive   220          5.94   1.33   1.03   1.10
+                       300         32.38   9.08   7.23   6.89
+             scripted  220          5.94   2.94   1.96   0.63
+                       300         32.38  15.81  13.06   1.86
+     package behaviour        comparison  param  mean_diff   ci95  p_value
+akash_l70_d4   passive       sap2 - sap3    160     -0.150 0.2736   0.2826
+akash_l70_d4   passive       sap2 - sap3    220      0.130 0.4626   0.5817
+akash_l70_d4   passive        sap - sap3    160      0.590 0.3526   0.0010
+akash_l70_d4   passive        sap - sap3    220      1.115 0.5724   0.0001
+akash_l70_d4   passive cost_aware - sap3    160     13.175 0.5844   0.0000
+akash_l70_d4   passive cost_aware - sap3    220     11.560 0.7255   0.0000
+akash_l70_d4  scripted       sap2 - sap3    160      4.375 0.5160   0.0000
+akash_l70_d4  scripted       sap2 - sap3    220     11.250 0.6835   0.0000
+akash_l70_d4  scripted        sap - sap3    160      5.720 0.5421   0.0000
+akash_l70_d4  scripted        sap - sap3    220     12.980 0.6145   0.0000
+akash_l70_d4  scripted cost_aware - sap3    160     15.105 0.6837   0.0000
+akash_l70_d4  scripted cost_aware - sap3    220     18.885 0.7151   0.0000
+conservative   passive       sap2 - sap3    100      0.000 0.0000      NaN
+conservative   passive       sap2 - sap3    140      0.000 0.0000      NaN
+conservative   passive        sap - sap3    100      1.040 0.3021   0.0000
+conservative   passive        sap - sap3    140      1.005 0.4183   0.0000
+conservative   passive cost_aware - sap3    100      3.985 0.5273   0.0000
+conservative   passive cost_aware - sap3    140      6.655 0.4974   0.0000
+conservative  scripted       sap2 - sap3    100      2.350 0.3756   0.0000
+conservative  scripted       sap2 - sap3    140      6.895 0.7014   0.0000
+conservative  scripted        sap - sap3    100      3.335 0.4127   0.0000
+conservative  scripted        sap - sap3    140      8.380 0.7144   0.0000
+conservative  scripted cost_aware - sap3    100      4.525 0.5456   0.0000
+conservative  scripted cost_aware - sap3    140     10.835 0.7266   0.0000
+       heavy   passive       sap2 - sap3    220     -0.060 0.1878   0.5311
+       heavy   passive       sap2 - sap3    300      0.340 0.5617   0.2355
+       heavy   passive        sap - sap3    220      0.235 0.2249   0.0405
+       heavy   passive        sap - sap3    300      2.190 0.6291   0.0000
+       heavy   passive cost_aware - sap3    220      4.845 0.6458   0.0000
+       heavy   passive cost_aware - sap3    300     25.490 0.8843   0.0000
+       heavy  scripted       sap2 - sap3    220      1.325 0.3183   0.0000
+       heavy  scripted       sap2 - sap3    300     11.210 0.8299   0.0000
+       heavy  scripted        sap - sap3    220      2.315 0.3847   0.0000
+       heavy  scripted        sap - sap3    300     13.955 0.9139   0.0000
+       heavy  scripted cost_aware - sap3    220      5.310 0.6572   0.0000
+       heavy  scripted cost_aware - sap3    300     30.525 1.0336   0.0000
+[2/3] dilemma sweep: 6400 runs
+policy   sap  sap2  sap3  sap_no_probe
+param                                 
+0.00    2.94  1.90  1.90          4.23
+0.10    3.47  2.64  2.61          4.23
+0.20    4.07  3.02  1.09          4.23
+0.35    4.70  3.72  1.36          4.23
+0.50    5.03  3.94  1.90          4.23
+0.80    5.54  4.68  2.53          4.23
+1.20    5.58  5.42  2.74          4.23
+1.60    5.67  5.58  3.06          4.23
+[3/3] adaptive attackers: 3200 runs
+policy                         cost_aware   sap  sap2  sap3
+param                                                      
++ radar attacked by leakers         16.29  6.92  5.56  1.18
++ real drones also jink             16.29  6.90  5.56  5.50
+Decoys that truly react (0.6)       16.29  6.16  4.86  4.54
+Scripted decoys                     16.29  6.90  5.56  1.18
+                        param  mean_diff   ci95  p_value
+  + radar attacked by leakers      4.380 0.5162   0.0000
+      + real drones also jink      0.065 0.3726   0.7324
+Decoys that truly react (0.6)      0.325 0.3725   0.0873
+              Scripted decoys      4.375 0.5160   0.0000
+wrote results/fig10_packages.png, fig11_dilemma.png, fig12_adaptive_attackers.png

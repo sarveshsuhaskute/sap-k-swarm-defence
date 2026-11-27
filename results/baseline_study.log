@@ -1,0 +1,73 @@
+baseline study: 14000 runs
+
+Real drones leaked (mean of 200 paired attacks)
+param       C-100-passive  C-120-passive  C-140-passive  C-140-scripted  A-160-passive  A-160-scripted  A-220-scripted
+variant                                                                                                               
+cost_aware           5.89          12.14          17.86           17.86          16.29           16.29           27.74
+wta_greedy           3.93           6.20           9.54            9.54           4.45            4.45           12.66
+voi                  4.23           9.40          15.52           15.52           4.29            4.29           16.74
+sap_price            3.74           8.27          14.70           15.48           3.89            4.46           18.84
+sap2                 1.90           5.74          11.20           13.92           2.96            5.56           20.10
+sap3                 1.90           5.74          11.20            7.02           3.12            1.18            8.85
+wta_always           2.40           4.57           7.96           11.10           4.00            6.11           15.78
+wta_sap2             2.46           4.41           7.70           10.22           3.96            5.42           13.64
+wta_price            3.40           6.16           9.38           10.97           4.87            5.53           14.70
+wta_sap3             2.46           4.41           7.70            6.36           3.77            2.38            9.06
+
+Paired contrasts (mean_diff > 0 means the first policy saves real drones)
+
+Probing layer on WTA engagement (wta_sap2 vs wta_greedy)
+  A-160-passive    +0.49 ± 0.42  p=0.0199
+  A-160-scripted   -0.97 ± 0.46  p=0.0000
+  A-220-scripted   -0.98 ± 0.63  p=0.0024
+  C-100-passive    +1.48 ± 0.35  p=0.0000
+  C-120-passive    +1.79 ± 0.42  p=0.0000
+  C-140-passive    +1.84 ± 0.46  p=0.0000
+  C-140-scripted   -0.68 ± 0.52  p=0.0108
+
+SAP-3 probing layer on WTA engagement (wta_sap3 vs wta_greedy)
+  A-160-passive    +0.68 ± 0.41  p=0.0013
+  A-160-scripted   +2.06 ± 0.40  p=0.0000
+  A-220-scripted   +3.61 ± 0.64  p=0.0000
+  C-100-passive    +1.48 ± 0.35  p=0.0000
+  C-120-passive    +1.79 ± 0.42  p=0.0000
+  C-140-passive    +1.84 ± 0.46  p=0.0000
+  C-140-scripted   +3.19 ± 0.52  p=0.0000
+
+Saturation gating on WTA engagement (wta_sap2 vs wta_always)
+  A-160-passive    +0.05 ± 0.26  p=0.7024
+  A-160-scripted   +0.69 ± 0.31  p=0.0000
+  A-220-scripted   +2.14 ± 0.42  p=0.0000
+  C-100-passive    -0.05 ± 0.06  p=0.1304
+  C-120-passive    +0.15 ± 0.32  p=0.3391
+  C-140-passive    +0.27 ± 0.45  p=0.2483
+  C-140-scripted   +0.88 ± 0.46  p=0.0002
+
+Hard SI gate vs shadow-priced VoI (WTA) (wta_sap2 vs wta_price)
+  A-160-passive    +0.92 ± 0.40  p=0.0000
+  A-160-scripted   +0.11 ± 0.44  p=0.6250
+  A-220-scripted   +1.05 ± 0.64  p=0.0013
+  C-100-passive    +0.94 ± 0.31  p=0.0000
+  C-120-passive    +1.75 ± 0.42  p=0.0000
+  C-140-passive    +1.68 ± 0.45  p=0.0000
+  C-140-scripted   +0.76 ± 0.48  p=0.0020
+
+SAP-2 vs myopic VoI probing (sap2 vs voi)
+  A-160-passive    +1.32 ± 0.39  p=0.0000
+  A-160-scripted   -1.27 ± 0.51  p=0.0000
+  A-220-scripted   -3.36 ± 0.72  p=0.0000
+  C-100-passive    +2.33 ± 0.41  p=0.0000
+  C-120-passive    +3.65 ± 0.53  p=0.0000
+  C-140-passive    +4.32 ± 0.51  p=0.0000
+  C-140-scripted   +1.60 ± 0.49  p=0.0000
+
+WTA vs SAP engagement under SAP-3 probing (wta_sap3 vs sap3)
+  A-160-passive    -0.66 ± 0.37  p=0.0005
+  A-160-scripted   -1.20 ± 0.35  p=0.0000
+  A-220-scripted   -0.20 ± 0.64  p=0.5275
+  C-100-passive    -0.55 ± 0.32  p=0.0007
+  C-120-passive    +1.33 ± 0.47  p=0.0000
+  C-140-passive    +3.50 ± 0.51  p=0.0000
+  C-140-scripted   +0.67 ± 0.62  p=0.0346
+
+wrote results/baseline_study.csv, baseline_contrasts.csv, fig15_strong_baselines.png

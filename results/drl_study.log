@@ -1,0 +1,74 @@
+[1/2] training maskable PPO for 3,000,000 decisions on 10 environments
+  collecting 400 expert episodes (learned priority policy)
+  130,189 expert decisions
+    imitation epoch  1: policy loss 2.283  value loss 180.202
+    imitation epoch  2: policy loss 2.050  value loss 103.553
+    imitation epoch  3: policy loss 1.833  value loss 94.346
+    imitation epoch  4: policy loss 1.661  value loss 69.921
+    imitation epoch  5: policy loss 1.512  value loss 50.915
+    imitation epoch  6: policy loss 1.381  value loss 40.707
+    imitation epoch  7: policy loss 1.264  value loss 34.061
+    imitation epoch  8: policy loss 1.169  value loss 30.342
+    imitation epoch  9: policy loss 1.085  value loss 28.295
+    imitation epoch 10: policy loss 1.021  value loss 26.541
+    imitation epoch 11: policy loss 0.965  value loss 25.517
+    imitation epoch 12: policy loss 0.913  value loss 24.771
+    imitation epoch 13: policy loss 0.875  value loss 24.298
+    imitation epoch 14: policy loss 0.845  value loss 23.844
+    imitation epoch 15: policy loss 0.823  value loss 23.135
+  after imitation: validation leaks 7.16
+    200,000 PPO steps  validation leaks 6.66  train return 74.67  (1.1 min)  (best, saved)
+    400,000 PPO steps  validation leaks 5.81  train return 73.46  (2.2 min)  (best, saved)
+    600,000 PPO steps  validation leaks 5.75  train return 68.33  (3.4 min)  (best, saved)
+    800,000 PPO steps  validation leaks 5.78  train return 67.11  (4.5 min)
+  1,000,000 PPO steps  validation leaks 6.00  train return 75.33  (5.7 min)
+  1,200,000 PPO steps  validation leaks 6.22  train return 72.22  (6.9 min)
+  1,400,000 PPO steps  validation leaks 5.31  train return 67.39  (8.0 min)  (best, saved)
+  1,600,000 PPO steps  validation leaks 6.47  train return 68.73  (9.2 min)
+  1,800,000 PPO steps  validation leaks 6.25  train return 75.41  (10.4 min)
+  2,000,000 PPO steps  validation leaks 5.88  train return 74.41  (11.6 min)
+  2,200,000 PPO steps  validation leaks 5.94  train return 68.91  (12.8 min)
+  2,400,000 PPO steps  validation leaks 5.69  train return 74.01  (14.0 min)
+  2,600,000 PPO steps  validation leaks 5.88  train return 77.32  (15.2 min)
+  2,800,000 PPO steps  validation leaks 6.47  train return 72.44  (16.4 min)
+  3,000,000 PPO steps  validation leaks 5.66  train return 72.29  (17.7 min)
+
+[2/2] paired test
+test: 6400 runs
+param       C-100-passive  C-140-passive  C-140-scripted  A-160-passive  A-160-scripted  A-160-reactive  A-220-reactive  H-300-scripted
+variant                                                                                                                                
+wta_greedy           3.93           9.54            9.54           4.45            4.45            4.45           12.66            8.80
+bbo                  3.40           9.41            9.41           4.39            4.39            4.39           12.56            6.84
+drl                  3.45           8.48            8.48           3.44            3.44            3.44           13.14            7.76
+sapk                 2.24           8.24            4.97           2.70            0.86            3.60           11.34            1.72
+
+SAP-K vs each (mean_diff > 0: SAP-K saves real drones)
+  sapk vs drl
+    A-160-passive    +0.73 ± 0.35  p_holm=1.84e-04
+    A-160-reactive   -0.17 ± 0.36  p_holm=5.90e-01
+    A-160-scripted   +2.58 ± 0.31  p_holm=4.60e-58
+    A-220-reactive   +1.81 ± 0.68  p_holm=1.70e-06
+    C-100-passive    +1.21 ± 0.31  p_holm=1.21e-13
+    C-140-passive    +0.24 ± 0.46  p_holm=5.90e-01
+    C-140-scripted   +3.50 ± 0.47  p_holm=2.37e-46
+    H-300-scripted   +6.05 ± 0.61  p_holm=5.78e-84
+  sapk vs bbo
+    A-160-passive    +1.69 ± 0.36  p_holm=2.14e-19
+    A-160-reactive   +0.80 ± 0.38  p_holm=1.79e-04
+    A-160-scripted   +3.54 ± 0.33  p_holm=1.77e-99
+    A-220-reactive   +1.23 ± 0.60  p_holm=1.84e-04
+    C-100-passive    +1.17 ± 0.31  p_holm=2.04e-12
+    C-140-passive    +1.18 ± 0.47  p_holm=7.35e-06
+    C-140-scripted   +4.43 ± 0.53  p_holm=9.52e-60
+    H-300-scripted   +5.12 ± 0.46  p_holm=2.15e-106
+  sapk vs wta_greedy
+    A-160-passive    +1.75 ± 0.38  p_holm=2.92e-18
+    A-160-reactive   +0.85 ± 0.36  p_holm=3.17e-05
+    A-160-scripted   +3.60 ± 0.36  p_holm=7.43e-82
+    A-220-reactive   +1.33 ± 0.61  p_holm=1.23e-04
+    C-100-passive    +1.69 ± 0.34  p_holm=4.64e-21
+    C-140-passive    +1.30 ± 0.43  p_holm=1.97e-08
+    C-140-scripted   +4.57 ± 0.49  p_holm=2.44e-73
+    H-300-scripted   +7.08 ± 0.55  p_holm=2.18e-137
+
+wrote results/drl_main.csv, drl_contrasts.csv, drl_training.json, drl_ppo.zip (8 cases)

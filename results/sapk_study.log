@@ -1,0 +1,126 @@
+[1/3] baselines and ablations: 17600 runs
+
+Real drones leaked (mean of 200 paired attacks)
+param         C-100-passive  C-140-passive  C-140-scripted  A-160-passive  A-160-scripted  A-160-reactive  A-220-reactive  H-300-scripted
+variant                                                                                                                                  
+cost_aware             5.89          17.86           17.86          16.29           16.29           16.29           27.74           32.38
+wta_greedy             3.93           9.54            9.54           4.45            4.45            4.45           12.66            8.80
+sap3                   1.90          11.20            7.02           3.12            1.18            7.90           22.86            1.86
+wta_sap3               2.46           7.70            6.36           3.77            2.38            6.48           15.14            3.14
+sapk                   2.24           8.24            4.97           2.70            0.86            3.60           11.34            1.72
+sapk_nokey             1.96           7.80            5.34           2.67            1.06            4.24           11.82            1.88
+sapk_nobase            2.24           8.24            8.53           3.02            3.40            3.67           11.66            8.99
+sapk_nocheck           2.24           8.24            4.92           2.70            0.84            3.64           11.35            1.67
+sapk_nogate            2.26           8.63            4.79           2.82            0.84            3.56           12.32            1.76
+sapk_cal               2.45          12.56            9.26           3.30            0.86            4.18           17.84            1.76
+sapk_nolearn           2.19           8.28            4.62           3.04            0.82            3.76           11.62            1.71
+
+Paired contrasts (mean_diff > 0: the first policy saves real drones)
+  sapk vs wta_greedy
+    A-160-passive    +1.75 ± 0.38  p=0.0000
+    A-160-reactive   +0.85 ± 0.36  p=0.0000
+    A-160-scripted   +3.60 ± 0.36  p=0.0000
+    A-220-reactive   +1.33 ± 0.61  p=0.0000
+    C-100-passive    +1.69 ± 0.34  p=0.0000
+    C-140-passive    +1.30 ± 0.43  p=0.0000
+    C-140-scripted   +4.57 ± 0.49  p=0.0000
+    H-300-scripted   +7.08 ± 0.55  p=0.0000
+  sapk vs sap3
+    A-160-passive    +0.41 ± 0.35  p=0.0224
+    A-160-reactive   +4.30 ± 0.51  p=0.0000
+    A-160-scripted   +0.33 ± 0.23  p=0.0042
+    A-220-reactive   +11.53 ± 0.56  p=0.0000
+    C-100-passive    -0.34 ± 0.28  p=0.0172
+    C-140-passive    +2.96 ± 0.53  p=0.0000
+    C-140-scripted   +2.04 ± 0.56  p=0.0000
+    H-300-scripted   +0.14 ± 0.30  p=0.3582
+  sapk vs sapk_nokey
+    A-160-passive    -0.04 ± 0.31  p=0.8263
+    A-160-reactive   +0.65 ± 0.34  p=0.0002
+    A-160-scripted   +0.20 ± 0.23  p=0.0813
+    A-220-reactive   +0.48 ± 0.51  p=0.0635
+    C-100-passive    -0.28 ± 0.28  p=0.0583
+    C-140-passive    -0.43 ± 0.37  p=0.0232
+    C-140-scripted   +0.36 ± 0.42  p=0.0870
+    H-300-scripted   +0.17 ± 0.30  p=0.2737
+  sapk vs sapk_nobase
+    A-160-passive    +0.32 ± 0.28  p=0.0231
+    A-160-reactive   +0.07 ± 0.32  p=0.6666
+    A-160-scripted   +2.54 ± 0.32  p=0.0000
+    A-220-reactive   +0.33 ± 0.39  p=0.0977
+    C-100-passive    +0.00 ± 0.00  p=nan
+    C-140-passive    +0.00 ± 0.00  p=nan
+    C-140-scripted   +3.56 ± 0.42  p=0.0000
+    H-300-scripted   +7.28 ± 0.65  p=0.0000
+  sapk vs sapk_nocheck
+    A-160-passive    +0.00 ± 0.00  p=nan
+    A-160-reactive   +0.04 ± 0.05  p=0.1605
+    A-160-scripted   -0.01 ± 0.02  p=0.3173
+    A-220-reactive   +0.01 ± 0.04  p=0.4674
+    C-100-passive    +0.00 ± 0.00  p=nan
+    C-140-passive    +0.00 ± 0.00  p=nan
+    C-140-scripted   -0.05 ± 0.05  p=0.0663
+    H-300-scripted   -0.04 ± 0.14  p=0.5302
+  sapk vs sapk_nogate
+    A-160-passive    +0.11 ± 0.22  p=0.3310
+    A-160-reactive   -0.04 ± 0.26  p=0.7911
+    A-160-scripted   -0.01 ± 0.07  p=0.6689
+    A-220-reactive   +0.98 ± 0.42  p=0.0000
+    C-100-passive    +0.01 ± 0.16  p=0.8496
+    C-140-passive    +0.40 ± 0.37  p=0.0376
+    C-140-scripted   -0.18 ± 0.30  p=0.2257
+    H-300-scripted   +0.04 ± 0.08  p=0.3525
+  sapk vs sapk_cal
+    A-160-passive    +0.59 ± 0.23  p=0.0000
+    A-160-reactive   +0.58 ± 0.28  p=0.0001
+    A-160-scripted   +0.01 ± 0.08  p=0.8967
+    A-220-reactive   +6.50 ± 0.50  p=0.0000
+    C-100-passive    +0.21 ± 0.18  p=0.0250
+    C-140-passive    +4.32 ± 0.46  p=0.0000
+    C-140-scripted   +4.28 ± 0.51  p=0.0000
+    H-300-scripted   +0.05 ± 0.06  p=0.0941
+  sapk vs sapk_nolearn
+    A-160-passive    +0.34 ± 0.22  p=0.0034
+    A-160-reactive   +0.17 ± 0.23  p=0.1648
+    A-160-scripted   -0.03 ± 0.08  p=0.4861
+    A-220-reactive   +0.28 ± 0.36  p=0.1319
+    C-100-passive    -0.05 ± 0.18  p=0.5957
+    C-140-passive    +0.05 ± 0.34  p=0.7709
+    C-140-scripted   -0.35 ± 0.28  p=0.0134
+    H-300-scripted   -0.01 ± 0.07  p=0.8843
+
+[2/3] key-reading stress test: 3000 runs
+
+Key-reading stress test (Akash, 160 drones, reactive decoys) (mean_diff > 0: the first policy saves real drones)
+  sapk vs wta_greedy
+    0.25             +0.85 ± 0.36  p=0.0000
+    0.4              +0.56 ± 0.38  p=0.0039
+    0.55             +0.13 ± 0.38  p=0.5054
+    0.7              +0.11 ± 0.38  p=0.5717
+    0.9              +0.15 ± 0.38  p=0.4256
+  sapk vs sapk_nocheck
+    0.25             +0.04 ± 0.05  p=0.1605
+    0.4              +0.04 ± 0.04  p=0.0720
+    0.55             +0.10 ± 0.14  p=0.1943
+    0.7              +0.41 ± 0.21  p=0.0002
+    0.9              +0.86 ± 0.33  p=0.0000
+
+[3/3] parameter uncertainty: 500 worlds, 4000 runs
+  SAP-K vs greedy WTA: saves +1.42 ± 0.35 real drones per attack; at least as good in 69% of worlds, strictly better in 63%
+  SAP-K vs WTA + SAP-3: saves +1.81 ± 0.31; at least as good in 75% of worlds
+    passive   worlds 171: saves +1.13, at least as good in 71%
+    reactive  worlds 175: saves -0.02, at least as good in 51%
+    scripted  worlds 154: saves +3.38, at least as good in 86%
+    true reaction gap 0.3-0.5: saves +0.99 (124 worlds)
+    true reaction gap 0.5-0.7: saves +1.35 (262 worlds)
+    true reaction gap 0.7-0.9: saves +2.04 (114 worlds)
+  Worst five worlds for SAP-K:
+            package behaviour  swarm_size  decoy_fraction  react_real  react_decoy  wta_greedy  sapk  saved
+param                                                                                                      
+416           heavy  reactive         328            0.26        0.70         0.21        35.0  45.5  -10.5
+78     akash_l70_d4   passive         205            0.34        0.74         0.11        28.0  37.0   -9.0
+248           heavy  reactive         307            0.23        0.62         0.27        64.0  73.0   -9.0
+442    akash_l70_d4   passive         243            0.22        0.61         0.26        67.5  76.0   -8.5
+311           heavy  reactive         264            0.29        0.90         0.14        18.5  26.5   -8.0
+
+wrote results/sapk_*.csv, fig16_sapk.png, fig17_parameter_uncertainty.png

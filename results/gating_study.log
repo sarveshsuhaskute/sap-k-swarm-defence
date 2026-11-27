@@ -1,0 +1,43 @@
+[tune] 12900 runs
+[tune] top 8 (mean real drones leaked over sizes [100, 120, 140, 160, 180] )
+ theta_stress  gap  stress_max_probes        variant  leaked_real  vs_fixed
+         1.00  2.0                0.0   1.0/3.0/cap0       12.120    -0.937
+         1.00  1.0                0.0   1.0/2.0/cap0       12.120    -0.937
+         1.00  0.5                0.0   1.0/1.5/cap0       12.130    -0.927
+         1.00  1.0                1.0   1.0/2.0/cap1       12.283    -0.773
+         1.00  2.0                1.0   1.0/3.0/cap1       12.327    -0.730
+         0.75  1.0                0.0 0.75/1.75/cap0       12.347    -0.710
+         0.75  2.0                0.0 0.75/2.75/cap0       12.347    -0.710
+         0.75  0.5                0.0 0.75/1.25/cap0       12.353    -0.703
+[tune] probing always on: 13.057
+[tune] chosen: {'theta_stress': 1.0, 'theta_collapse': 3.0, 'stress_max_probes': 0, 'tuning_mean_leaked': 12.12, 'tuning_fixed_mean_leaked': 13.056666666666667}
+[paired] 20000 runs (evaluation seeds 0..999)
+      comparison  param    n  mean_diff   ci95  p_value
+   fixed - tuned    100 1000      0.103 0.0770   0.0088
+   fixed - tuned    120 1000      0.883 0.1751   0.0000
+   fixed - tuned    140 1000      1.346 0.2076   0.0000
+   fixed - tuned    160 1000      1.274 0.1926   0.0000
+   fixed - tuned    180 1000      1.092 0.1650   0.0000
+fixed - original    100 1000      0.060 0.0739   0.1113
+fixed - original    120 1000      0.789 0.1782   0.0000
+fixed - original    140 1000      1.118 0.2030   0.0000
+fixed - original    160 1000      0.874 0.1811   0.0000
+fixed - original    180 1000      0.998 0.1650   0.0000
+[reaction] 7650 runs
+[reaction] no probing: 4.013 real drones leaked
+[reaction] fixed_model: leaks saved vs no probing
+r_decoy  0.05  0.15  0.30  0.45  0.60
+r_real                               
+0.5      0.52  0.27 -0.11 -0.54 -0.88
+0.6      0.60  0.37  0.05 -0.21 -0.63
+0.7      0.89  0.80  0.37  0.08 -0.37
+0.8      1.17  1.05  0.77  0.63 -0.30
+0.9      1.41  1.14  0.89  0.62 -0.17
+[reaction] calibrated_model: leaks saved vs no probing
+r_decoy  0.05  0.15  0.30  0.45  0.60
+r_real                               
+0.5     -0.09 -0.21 -0.47 -0.77 -0.67
+0.6      0.22 -0.07 -0.15 -0.38 -0.69
+0.7      0.77  0.51 -0.02 -0.45 -0.56
+0.8      1.34  1.05  0.56 -0.07 -0.31
+0.9      2.08  1.74  1.22  0.37  0.16

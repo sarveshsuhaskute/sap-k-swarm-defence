@@ -1,0 +1,6 @@
+# Extra packages for the deep reinforcement-learning baseline (run_drl.py) and Sobol analysis
+-r requirements.txt
+torch>=2.2
+stable-baselines3>=2.3
+sb3-contrib>=2.3
+SALib>=1.5

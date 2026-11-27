@@ -1,0 +1,15 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+title: "swarm-defence-sim: saturation-governed keyed challenge-response for counter-swarm air defence"
+type: software
+version: 1.0.0
+authors:
+  - family-names: Kute
+    given-names: Sarvesh Suhas
+repository-code: "https://github.com/sarveshsuhaskute/sap-k-swarm-defence"
+keywords:
+  - counter-UAS
+  - drone swarm
+  - decoy discrimination
+  - weapon-target assignment
+  - Monte Carlo simulation

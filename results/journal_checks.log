@@ -1,0 +1,63 @@
+[1/4] SI validation: 1350 runs
+                          mean  count
+variant    si_bin                    
+sapk       (0.0, 0.5]    0.005    131
+           (0.5, 0.75]   0.012     57
+           (0.75, 1.0]   0.035     46
+           (1.0, 1.25]   0.067     20
+           (1.25, 1.5]   0.070     29
+           (1.5, 2.0]    0.093     53
+           (2.0, 3.0]    0.123    100
+           (3.0, 5.0]    0.186    108
+           (5.0, 100.0]  0.231    131
+wta_greedy (0.0, 0.5]    0.004    119
+           (0.5, 0.75]   0.027     44
+           (0.75, 1.0]   0.042     50
+           (1.0, 1.25]   0.067     42
+           (1.25, 1.5]   0.083     38
+           (1.5, 2.0]    0.111     78
+           (2.0, 3.0]    0.155     95
+           (3.0, 5.0]    0.208    153
+           (5.0, 100.0]  0.241     56
+  sapk: leak rate 0.013 with peak SI < 1 (n=234), 0.161 with peak SI >= 1 (n=441); Spearman rho 0.90
+  wta_greedy: leak rate 0.017 with peak SI < 1 (n=213), 0.161 with peak SI >= 1 (n=462); Spearman rho 0.91
+
+[2/4] SAP-K setting sensitivity: 5100 runs
+Change in real drones leaked vs the default setting (+ = worse)
+param                  A-160-reactive  A-220-reactive  C-140-scripted
+setting                                                              
+calib_min_probes=10              0.08           -0.07            0.19
+calib_min_probes=40              0.00            0.01           -0.03
+key_directions=2                 1.05            0.56            0.26
+key_directions=8                -0.26           -0.53            0.04
+key_match_real=0.8               0.37            0.44            1.12
+key_match_real=0.97             -0.12            0.02           -0.45
+leak_cost=300.0                  0.05           -0.06            0.00
+leak_cost=3000.0                 0.01           -0.01           -0.02
+model_key_decoy=0.06             0.43           -0.14            0.09
+model_key_decoy=0.25             0.08            0.39            0.46
+pk_prior_n=3.0                   0.10           -0.01            0.18
+pk_prior_n=30.0                 -0.02           -0.04           -0.34
+probe_misfit_max=0.1             0.00            0.00            0.00
+probe_misfit_max=0.25            0.00            0.00           -0.03
+tl_window=0.8                    0.02            0.02            0.07
+tl_window=1.6                   -0.01            0.01            0.03
+  largest change: 1.12 drones; significant at p < 0.01: 2 of 48
+
+[3/4] decision time per simulation step
+     package  swarm     policy  mean_ms  max_ms
+akash_l70_d4    160 wta_greedy    0.036   3.939
+akash_l70_d4    160       sap3    0.057   1.040
+akash_l70_d4    160       sapk    0.058   0.229
+       heavy    300 wta_greedy    0.044   0.232
+       heavy    300       sap3    0.172   4.350
+       heavy    300       sapk    0.147   0.585
+       heavy    480 wta_greedy    0.072   0.868
+       heavy    480       sap3    0.217   6.466
+       heavy    480       sapk    0.221   3.857
+
+[4/4] Holm-Bonferroni correction of results/sapk_contrasts.csv
+  SAP-K vs greedy WTA: largest Holm-adjusted p = 8.19e-04 over 8 cases
+  all contrasts: 31 significant before, 22 after correction (of 59)
+
+wrote results/journal_*.csv and fig18_si_validation.png
