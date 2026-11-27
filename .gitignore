@@ -4,3 +4,5 @@ __pycache__/
 .pytest_cache/
 results/*_runs.csv
 results/full_run.log
+paper_figures/figures/
+paper_figures/tables/

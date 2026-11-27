@@ -1,0 +1,27 @@
+variant           sapk  sapk_nokill  sapk_rl  wta_greedy
+param                                                   
+A-160-passive    2.705        2.955    3.265       4.450
+A-160-reactive   3.600        3.825    4.375       4.450
+A-160-scripted   0.855        0.850    0.830       4.450
+A-220-reactive  11.335       11.525   16.745      12.665
+C-100-passive    2.240        2.690    2.355       3.930
+C-140-passive    8.235        8.320   11.555       9.540
+C-140-scripted   4.975        5.435    6.690       9.540
+H-300-scripted   1.715        2.090    1.745       8.795
+                 contrast          param  mean_diff     ci95       p_value
+sapk_nokill vs wta_greedy  A-160-passive      1.495 0.361779  5.522382e-16
+sapk_nokill vs wta_greedy A-160-reactive      0.625 0.400390  2.216931e-03
+sapk_nokill vs wta_greedy A-160-scripted      3.600 0.399802  1.040394e-69
+sapk_nokill vs wta_greedy A-220-reactive      1.140 0.617941  2.993305e-04
+sapk_nokill vs wta_greedy  C-100-passive      1.240 0.375973  1.017688e-10
+sapk_nokill vs wta_greedy  C-140-passive      1.220 0.473655  4.455351e-07
+sapk_nokill vs wta_greedy C-140-scripted      4.105 0.513404  2.369777e-55
+sapk_nokill vs wta_greedy H-300-scripted      6.705 0.554162 2.542356e-124
+          sapk vs sapk_rl  A-160-passive      0.560 0.336523  1.107911e-03
+          sapk vs sapk_rl A-160-reactive      0.775 0.387651  8.911335e-05
+          sapk vs sapk_rl A-160-scripted     -0.025 0.088353  5.791731e-01
+          sapk vs sapk_rl A-220-reactive      5.410 0.565438  1.832740e-78
+          sapk vs sapk_rl  C-100-passive      0.115 0.181251  2.136546e-01
+          sapk vs sapk_rl  C-140-passive      3.320 0.502066  2.040178e-38
+          sapk vs sapk_rl C-140-scripted      1.715 0.363212  2.149194e-20
+          sapk vs sapk_rl H-300-scripted      0.030 0.079706  4.606926e-01

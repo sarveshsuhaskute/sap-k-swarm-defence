@@ -18,6 +18,7 @@ at roughly ₹85 per US dollar (1 lakh ≈ $1,200).
 | Interceptor missile cost | ₹100 lakh (about $120k) | Coyote is about $125k (derived from a $75M / 600-unit contract); Tamir is $40k–50k; the Pentagon cites more than $100k per counter-drone shot [10][11] | Within range |
 | Interceptor missile range | 0.5–6 km | Short-range interceptor class | Notional |
 | Probe-reaction rates | real 0.80, decoy 0.15 | No public data | Key assumption, examined in `fig8_probe_reaction.png` and `fig9_mimic_decoys.png` |
+| Probe knock-down | 0.3 x jamming susceptibility (quad 0.18, one-way 0.03, decoy 0.09) | No public data | A short jamming burst can bring a drone down; `run_probe_checks.py` shows SAP-K still beats greedy WTA with it switched off |
 | Real-drone reaction latency | 0.3–1.3 s (sets the 1.2 s time-locked window) | Typical autopilot failsafe and operator response times; no single public figure | Assumption; widen the window to test sensitivity |
 
 ## Defence packages sized after real units

@@ -40,6 +40,10 @@ Every drone passes through a **6-step kill chain**, and each step is measured se
 1. **Active probing:** instead of only watching, the defence hits uncertain drones with its
    cheapest effector (a short jamming burst) and watches the response. Real drones tend to
    manoeuvre, while pre-programmed decoys tend not to. P(decoy) is updated with Bayes' rule.
+   As in a real jamming burst, a probe can itself bring a drone down (0.3 times its jamming
+   susceptibility: 0.18 for a quadcopter, 0.03 for a one-way attack drone, 0.09 for a decoy).
+   With that effect switched off, SAP-K still leaks fewer real drones than greedy WTA in all 8
+   test cases (0.6 to 6.7 per raid, p < 0.01; `run_probe_checks.py`).
 2. **Saturation index (SI):** a live measure of how overloaded the defence is:
 
    `SI = expected real threats arriving in the next 60 s / expected kills the defence can still deliver in that window`
@@ -319,8 +323,9 @@ A = Akash + L-70 + D4, H = heavy package:
   | SI-adaptive engagement | saturated raids | +4.28 to +6.50 (p < 0.0001) |
   | Learned kill rates | uncertain weapon performance | +0.46 ± 0.19 over 500 random worlds (z = 4.8); not significant in the fixed cases |
 
-- **Decoys that read the key** (`fig16_sapk.png`, right): without the self-check SAP-K gets
-  worse than no probing once decoys match 55% or more. With it, SAP-K is never significantly worse
+- **Decoys that read the key** (`fig16_sapk.png`, right): without the self-check SAP-K loses its
+  advantage over greedy WTA once decoys match the key about 55% of the time (4.42 against 4.45
+  leaked) and is worse than it at 70% and above. With it, SAP-K is never significantly worse
   than greedy WTA at any match rate, and better at 0.25–0.4.
 - **Parameter uncertainty** (`fig17_parameter_uncertainty.png`): 500 random worlds, each
   redrawing package, swarm size (80–360), decoy share (0.2–0.7), decoy behaviour, true reaction
@@ -351,9 +356,10 @@ million PPO decisions. The checkpoint with the fewest leaks on separate validati
 - **SAP-K beats it in 6 of 8 cases** (+0.73 to +6.05 real drones per raid, Holm p ≤ 2e-4).
   **The other two are statistical ties** (C-140 passive +0.24, A-160 reactive −0.17). These are
   the cases where discrimination adds least, so engagement quality decides.
-- **Negative result:** using the agent as SAP-K's saturated-mode engagement rule was *worse*
-  (15.8 vs 9.9 leaks at A-220 R). The agent was trained without probing and doesn't transfer.
-  Joint training is future work.
+- **Negative result:** using the agent as SAP-K's saturated-mode engagement rule did not help. It
+  was significantly worse in five of the eight cases (16.75 against 11.34 leaks at A-220 R) and
+  level in the other three. The agent was trained without probing and doesn't transfer. Joint
+  training is future work (`run_probe_checks.py`, `results/check_contrasts.csv`).
 
 **Global sensitivity (`run_sobol.py`, SALib).** Sobol indices of SAP-K's advantage over greedy
 WTA across 1408 parameter points:
@@ -472,6 +478,8 @@ python run_final_study.py                # packages, dilemma, adaptive attackers
 python run_baseline_study.py             # greedy WTA and VoI baselines (~10 min)
 python run_sapk_study.py                 # final SAP-K study (~25 min)
 python run_journal_checks.py             # SI validation, setting sensitivity, timing, Holm (~20 min)
+python run_probe_checks.py               # probe knock-down effect and RL-in-saturation checks (~5 min)
+python paper_figures/make_figures.py     # the paper's figures and tables from results/
 python run_access_study.py               # modern baselines: exact WTA, CRIDAA-style, learned (~20 min)
 pip install -r requirements-rl.txt       # extras for the next two
 python run_drl.py                        # deep RL baseline: imitation + PPO, then paired test (~35 min)
@@ -500,5 +508,6 @@ streamlit run app.py                     # dashboard
 | `fig17_parameter_uncertainty.png` | SAP-K vs greedy WTA over 500 random parameter worlds |
 | `fig18_si_validation.png` | Share of real drones leaked against the peak SI of the raid |
 | `journal_*.csv` | SI validation, SAP-K setting sensitivity, decision time, Holm-corrected contrasts |
+| `check_*.csv`, `check_study.log` | Probe knock-down effect switched off, and the deep RL agent as the saturated-mode rule |
 | `engagement_3d.html` | Standalone 3D engagement view |
 | `policy_comparison.csv`, `kill_chain_steps.csv`, `saturation_sweep.csv`, `decoy_sweep.csv`, `sensitivity.csv` | The underlying numbers (mean and 95% CI) |
